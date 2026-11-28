@@ -1,0 +1,17 @@
+/* Galería de marcos para la foto de portada (la usan index.html y admin.html).
+   Uso: <div class="frame fr-oval" style="--fw:60cqw"><img src="..."></div> */
+.frame { position: relative; box-sizing: border-box; width: var(--fw, 230px); margin-inline: auto; --pad: 0px; --ir: 0; }
+.frame img { position: absolute; left: var(--pad); top: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad)); object-fit: cover; border-radius: var(--ir); display: block; }
+.gold-bg { background: linear-gradient(135deg, #f7e3a4, #c9a043 48%, #f1d684); }
+
+.fr-oval { aspect-ratio: 4 / 5; border-radius: 50%; --pad: 9px; --ir: 50%; background: linear-gradient(135deg, #f7e3a4, #c9a043 48%, #f1d684); box-shadow: 0 0 0 3px #fffdf8, 0 0 0 4.5px #c9a043, 0 10px 20px rgba(60, 75, 50, .3); }
+.fr-arch { aspect-ratio: 3 / 4; border-radius: 999px 999px 12px 12px; --pad: 9px; --ir: 999px 999px 6px 6px; background: linear-gradient(135deg, #f7e3a4, #c9a043 48%, #f1d684); box-shadow: 0 0 0 3px #fffdf8, 0 0 0 4.5px #c9a043, 0 10px 20px rgba(60, 75, 50, .3); }
+.fr-circle { aspect-ratio: 1; border-radius: 50%; --pad: 10px; --ir: 50%; background: radial-gradient(circle at 35% 28%, #98a98a, #6f8264 55%, #52654a); box-shadow: 0 0 0 3px #fffdf8, 0 0 0 5.5px #c9a043, 0 10px 20px rgba(60, 75, 50, .3); }
+.fr-double { aspect-ratio: 4 / 5; border-radius: 4px; --pad: 15px; --ir: 2px; background: #fffdf8; border: 2px solid #c9a043; box-shadow: inset 0 0 0 7px #fffdf8, inset 0 0 0 8.5px #c9a043, 0 10px 20px rgba(60, 75, 50, .25); }
+.fr-polaroid { aspect-ratio: 4 / 5; border-radius: 3px; background: #fff; transform: rotate(-2.5deg); box-shadow: 0 10px 22px rgba(60, 75, 50, .35), 0 0 0 1px #e8dfc8; }
+.fr-polaroid img { left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 52px); }
+.fr-sage { aspect-ratio: 4 / 5; border-radius: 28px; --pad: 9px; --ir: 20px; background: linear-gradient(160deg, #8a9b7c, #50614a); box-shadow: 0 0 0 2.5px #dcc27f, 0 10px 20px rgba(60, 75, 50, .3); }
+.fr-window { aspect-ratio: 3 / 4; border-radius: 999px 999px 0 0; --pad: 8px; --ir: 999px 999px 0 0; background: #fffdf8; border: 2px solid #c9a043; box-shadow: 0 0 0 4px #fffdf8, 0 0 0 5.5px #c9a043, 0 10px 20px rgba(60, 75, 50, .25); }
+.fr-soft { aspect-ratio: 4 / 5; border-radius: 18px; --ir: 18px; box-shadow: 0 0 0 5px #fff, 0 0 0 6px #e3d3a6, 0 12px 24px rgba(60, 75, 50, .3); }
+.fr-heart { aspect-ratio: 1; filter: drop-shadow(0 0 1.6px #a47c2c) drop-shadow(0 8px 10px rgba(60, 75, 50, .3)); }
+.fr-heart img { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.5S2.5 15.6 2.5 8.9A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.6c0 6.700-9.500 12.600-9.500 12.600z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.5S2.5 15.6 2.5 8.9A5 5 0 0 1 12 6.3a5 5 0 0 1 9.5 2.6c0 6.700-9.500 12.600-9.500 12.600z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
