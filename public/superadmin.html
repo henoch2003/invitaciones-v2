@@ -46,6 +46,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     <button data-t="frame">Marcos</button>
     <button data-t="music">Música</button>
     <button data-t="template">Plantillas</button>
+    <button data-t="swatch">Colores de ropa</button>
     <button data-t="ogimage">Imágenes al compartir</button>
   </div>
   <section id="view"></section>
@@ -58,7 +59,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
 (function () {
   var $ = P.$, esc = P.esc;
   var S = { tab: 'clients', clients: [], cat: null, blobReady: true, home: '' };
-  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', ogimage: 'Imágenes para compartir el link' };
+  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', swatch: 'Colores de ropa (código de vestimenta)', ogimage: 'Imágenes para compartir el link' };
   var ST = { draft: ['Borrador', 'warn'], published: ['Publicada', 'ok'], expired: ['Vencida', 'bad'], purged: ['Archivos borrados', 'bad'] };
 
   function modal(html) { $('modIn').innerHTML = html; $('mod').hidden = false; }
@@ -214,6 +215,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     frame: 'PNG con fondo transparente (el centro vacío) que se coloca sobre la foto de los novios. Además de los marcos incluidos, puedes subir los tuyos.',
     music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.',
     template: 'Diseños listos que los clientes eligen y luego modifican. Para crear una nueva: deja una tarjeta de cliente como quieras (sin datos personales) y guárdala aquí como plantilla. Se copian colores, fondo, letras, textos y ajustes; no sus fotos ni archivos.',
+    swatch: 'Colores con nombre que los clientes eligen para decir qué ropa usar (verde salvia, terracota…). También pueden crear uno propio.',
     ogimage: 'Imágenes (1200×630 px, horizontales) que acompañan al link cuando se comparte por WhatsApp. Los clientes eligen una o suben la suya.'
   };
   function itemHtml(t, it) {
@@ -223,6 +225,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     else if (t === 'frame') h += it.url ? '<div class="th sq" style="background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th sq" style="font-size:1rem">Marco en código</div>';
     else if (t === 'palette') h += '<div class="dots">' + [it.dark, it.mid, it.gold, it.ink].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</div>';
     else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : '🖼') + '</div><small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
+    else if (t === 'swatch') h += '<div class="th sq" style="background:' + esc(it.hex) + ';min-height:54px"></div>';
     else if (t === 'ogimage') h += '<div class="th" style="aspect-ratio:1200/630;background-image:url(' + esc(it.url) + ')"></div>';
     else if (t === 'music') h += '<audio controls preload="none" src="' + esc(it.url) + '"></audio>';
     h += '<b>' + esc(it.name) + '</b>';
@@ -258,9 +261,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
   }
 
   function addItem(t) {
-    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', ogimage: 'Agregar imagen para compartir' }[t];
+    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', swatch: 'Agregar color de ropa', ogimage: 'Agregar imagen para compartir' }[t];
     var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
-    if (t === 'template') {
+    if (t === 'swatch') f += '<div class="field"><label>Color</label><input type="color" id="aH" value="#8f9f83"></div>';
+    else if (t === 'template') {
       f += '<div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label for="aK">Tipo de evento</label><select id="aK"><option value="boda">Boda</option><option value="xv">XV años</option><option value="bautizo">Bautizo</option><option value="cumple">Cumpleaños</option><option value="otro">Otro</option></select></div>' +
         '<div class="field"><label for="aD">Descripción corta</label><input type="text" id="aD" maxlength="160"></div>' +
@@ -298,6 +302,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
         var name = $('aN').value.trim(); if (!name) throw new Error('Ponle un nombre');
         var body = { type: t, name: name };
         if (t === 'palette') { ['dark', 'mid', 'gold', 'ink'].forEach(function (k) { body[k] = $('c_' + k).value; }); return P.api('POST', '/api/sa/catalog', body).then(done); }
+        if (t === 'swatch') { body.hex = $('aH').value; return P.api('POST', '/api/sa/catalog', body).then(done); }
         if (t === 'template') {
           body.fromCard = $('aC').value; body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
           var tp = tf ? P.resizeImage(tf, 400, 0.8).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'thumb', 'catalog/thumb'); }).then(function (u) { body.thumb = u; }) : Promise.resolve();
