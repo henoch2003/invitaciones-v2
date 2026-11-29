@@ -45,6 +45,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     <button data-t="palette">Paletas</button>
     <button data-t="frame">Marcos</button>
     <button data-t="music">Música</button>
+    <button data-t="template">Plantillas</button>
+    <button data-t="ogimage">Imágenes al compartir</button>
   </div>
   <section id="view"></section>
 </main>
@@ -56,7 +58,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
 (function () {
   var $ = P.$, esc = P.esc;
   var S = { tab: 'clients', clients: [], cat: null, blobReady: true, home: '' };
-  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música' };
+  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', ogimage: 'Imágenes para compartir el link' };
   var ST = { draft: ['Borrador', 'warn'], published: ['Publicada', 'ok'], expired: ['Vencida', 'bad'], purged: ['Archivos borrados', 'bad'] };
 
   function modal(html) { $('modIn').innerHTML = html; $('mod').hidden = false; }
@@ -79,7 +81,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
   }
   document.querySelector('.tabsb').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t;
-    var p = S.tab === 'clients' ? loadClients() : loadCat(); p.then(render).catch(function (x) { P.toast(x.message, true); });
+    var p = S.tab === 'clients' ? loadClients() : S.tab === 'template' ? Promise.all([loadClients(), loadCat()]) : loadCat(); p.then(render).catch(function (x) { P.toast(x.message, true); });
   });
 
   // ---------- Clientes ----------
@@ -202,7 +204,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
       var id = b.dataset.id, it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
       if (b.dataset.a === 'hide') run(b, function () { return P.api('PUT', '/api/sa/catalog/' + id, { hidden: !it.hidden }).then(loadCat).then(render); });
       if (b.dataset.a === 'del') { if (!confirm('¿Borrar "' + it.name + '"? Las tarjetas que lo usan pasarán a la primera opción disponible.')) return; run(b, function () { return P.api('DELETE', '/api/sa/catalog/' + id).then(loadCat).then(render).then(function () { P.toast('Borrado'); }); }); }
-      if (b.dataset.a === 'tune') tuneBg(it);
+      if (b.dataset.a === 'tune') (t === 'template' ? editTpl(it) : tuneBg(it));
     };
   }
   var HELP = {
@@ -210,7 +212,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     background: 'Imagen vertical de fondo de la tarjeta. Sube una imagen larga (ideal 9:16); el sistema toma la parte de arriba y la de abajo y estira el color del medio.',
     palette: 'Cuatro colores: oscuro (títulos y botones), medio (detalles), dorado (acentos) y texto.',
     frame: 'PNG con fondo transparente (el centro vacío) que se coloca sobre la foto de los novios. Además de los marcos incluidos, puedes subir los tuyos.',
-    music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.'
+    music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.',
+    template: 'Diseños listos que los clientes eligen y luego modifican. Para crear una nueva: deja una tarjeta de cliente como quieras (sin datos personales) y guárdala aquí como plantilla. Se copian colores, fondo, letras, textos y ajustes; no sus fotos ni archivos.',
+    ogimage: 'Imágenes (1200×630 px, horizontales) que acompañan al link cuando se comparte por WhatsApp. Los clientes eligen una o suben la suya.'
   };
   function itemHtml(t, it) {
     var h = '<div class="it' + (it.hidden ? ' off' : '') + '">';
@@ -218,9 +222,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     else if (t === 'background') h += '<div class="th" style="background-image:url(' + esc(it.url) + ')"></div>';
     else if (t === 'frame') h += it.url ? '<div class="th sq" style="background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th sq" style="font-size:1rem">Marco en código</div>';
     else if (t === 'palette') h += '<div class="dots">' + [it.dark, it.mid, it.gold, it.ink].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</div>';
+    else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : '🖼') + '</div><small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
+    else if (t === 'ogimage') h += '<div class="th" style="aspect-ratio:1200/630;background-image:url(' + esc(it.url) + ')"></div>';
     else if (t === 'music') h += '<audio controls preload="none" src="' + esc(it.url) + '"></audio>';
     h += '<b>' + esc(it.name) + '</b>';
-    h += '<div class="acts">' + (t === 'background' && !it.builtin ? '<button class="btn sm" data-a="tune" data-id="' + it.id + '">Ajustar</button>' : '') +
+    h += '<div class="acts">' + ((t === 'background' || t === 'template') && !it.builtin ? '<button class="btn sm" data-a="tune" data-id="' + it.id + '">Ajustar</button>' : '') +
       '<button class="btn sm" data-a="hide" data-id="' + it.id + '">' + (it.hidden ? 'Mostrar' : 'Ocultar') + '</button>' +
       (it.builtin ? '' : '<button class="btn sm bad" data-a="del" data-id="' + it.id + '">Borrar</button>') + '</div>';
     if (it.builtin) h += '<small style="color:var(--mut)">Incluido</small>';
@@ -252,26 +258,34 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
   }
 
   function addItem(t) {
-    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música' }[t];
-    var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico' }[t]) + '"></div>';
-    if (t === 'palette') {
+    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', ogimage: 'Agregar imagen para compartir' }[t];
+    var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
+    if (t === 'template') {
+      f += '<div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="aK">Tipo de evento</label><select id="aK"><option value="boda">Boda</option><option value="xv">XV años</option><option value="bautizo">Bautizo</option><option value="cumple">Cumpleaños</option><option value="otro">Otro</option></select></div>' +
+        '<div class="field"><label for="aD">Descripción corta</label><input type="text" id="aD" maxlength="160"></div>' +
+        '<div class="field"><label for="aF">Miniatura (opcional, imagen vertical)</label><input type="file" id="aF" accept="image/*"></div>';
+    } else if (t === 'palette') {
       f += '<div class="row">' + [['dark', 'Oscuro', '#50614a'], ['mid', 'Medio', '#7a8c6e'], ['gold', 'Dorado', '#a47c2c'], ['ink', 'Texto', '#4b4a3b']].map(function (c) { return '<div class="field"><label>' + c[1] + '</label><input type="color" id="c_' + c[0] + '" value="' + c[2] + '"></div>'; }).join('') + '</div>' +
         '<div class="note" style="margin-bottom:8px">Se verá así en los botones y títulos: <b id="pvT" style="font-family:Cormorant Garamond,serif;font-size:1.3rem">Carlos y Alva</b></div>';
     } else {
-      var acc = { video: 'video/mp4,video/webm', background: 'image/*', frame: 'image/png', music: 'audio/*' }[t];
+      var acc = { video: 'video/mp4,video/webm', background: 'image/*', frame: 'image/png', music: 'audio/*', ogimage: 'image/*' }[t];
       f += '<div class="field"><label for="aF">Archivo</label><input type="file" id="aF" accept="' + acc + '"><small id="aFh"></small></div>';
       if (t === 'background') f += '<div class="row"><div class="field"><label>Color del centro</label><input type="color" id="aPaper" value="#fef8f1"><small>Se calcula solo; cámbialo si no combina.</small></div></div>' +
         '<div class="field"><label>Parte de arriba usada: <b id="aTv">36</b>%</label><input type="range" id="aT" min="15" max="55" value="36"></div>' +
-        '<div class="field"><label>Parte de abajo usada: <b id="aBv">35</b>%</label><input type="range" id="aB" min="15" max="55" value="35"></div>';
+        '<div class="field"><label>Parte de abajo usada: <b id="aBv">35</b>%</label><input type="range" id="aB" min="15" max="55" value="35"></div>' +
+        '<div class="field"><label>Espacio libre arriba del texto: <b id="aPtv">66</b></label><input type="range" id="aPt" min="30" max="120" value="66"><small>Súbelo si el fondo tiene adornos arriba que tapan los nombres.</small></div>' +
+        '<div class="field"><label>Espacio libre abajo del texto: <b id="aPbv">84</b></label><input type="range" id="aPb" min="30" max="120" value="84"></div>';
       if (t === 'frame') f += '<div class="field"><label>Margen interior: <b id="aIv">10</b>%</label><input type="range" id="aI" min="0" max="30" value="10"><small>Cuánto se mete la foto para quedar dentro del marco.</small></div>';
     }
     f += '<div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="aX">Cancelar</button><button class="btn pri" id="aOk">Guardar</button></div><div id="aSt" style="margin-top:8px;font-size:.88rem;color:var(--mut)"></div>';
     modal(f);
     $('aX').onclick = closeModal;
-    var st = function (m) { $('aSt').textContent = m; };
+    var st = function (m) { if ($('aSt')) $('aSt').textContent = m; };
     var bgInfo = null;
     if (t === 'palette') { var upd = function () { $('pvT').style.color = $('c_dark').value; }; document.querySelectorAll('#modIn input[type=color]').forEach(function (i) { i.oninput = upd; }); upd(); }
     if (t === 'background') {
+      $('aPt').oninput = function () { $('aPtv').textContent = $('aPt').value; }; $('aPb').oninput = function () { $('aPbv').textContent = $('aPb').value; };
       $('aT').oninput = function () { $('aTv').textContent = $('aT').value; }; $('aB').oninput = function () { $('aBv').textContent = $('aB').value; };
       $('aF').onchange = function () {
         var file = $('aF').files[0]; if (!file) return;
@@ -284,6 +298,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
         var name = $('aN').value.trim(); if (!name) throw new Error('Ponle un nombre');
         var body = { type: t, name: name };
         if (t === 'palette') { ['dark', 'mid', 'gold', 'ink'].forEach(function (k) { body[k] = $('c_' + k).value; }); return P.api('POST', '/api/sa/catalog', body).then(done); }
+        if (t === 'template') {
+          body.fromCard = $('aC').value; body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
+          var tp = tf ? P.resizeImage(tf, 400, 0.8).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'thumb', 'catalog/thumb'); }).then(function (u) { body.thumb = u; }) : Promise.resolve();
+          return tp.then(function () { return P.api('POST', '/api/sa/catalog', body); }).then(done);
+        }
         var file = $('aF').files[0]; if (!file) throw new Error('Elige un archivo');
         if (t === 'video' && file.size > 4 * 1024 * 1024 && !confirm('Este video pesa ' + (file.size / 1048576).toFixed(1) + ' MB. En celulares con poco internet tardará en abrir. ¿Subirlo igual?')) return;
         st('Subiendo…');
@@ -291,9 +310,11 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
         if (t === 'video') {
           p = P.upload(file, 'video', 'catalog/video').then(function (u) { body.url = u; st('Creando portada…'); return videoPoster(file).then(function (b) { return P.upload(new File([b], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'poster', 'catalog/poster'); }).then(function (pu) { body.poster = pu; }, function () { /* sin portada */ }); });
         } else if (t === 'background') {
-          p = (bgInfo ? Promise.resolve(bgInfo) : P.resizeImage(file, 1600, 0.82)).then(function (r) { body.ar = r.h / r.w; body.paper = $('aPaper').value; body.topPct = +$('aT').value; body.botPct = +$('aB').value; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'bg', 'catalog/bg'); }).then(function (u) { body.url = u; });
+          p = (bgInfo ? Promise.resolve(bgInfo) : P.resizeImage(file, 1600, 0.82)).then(function (r) { body.ar = r.h / r.w; body.paper = $('aPaper').value; body.topPct = +$('aT').value; body.botPct = +$('aB').value; body.padTop = +$('aPt').value; body.padBot = +$('aPb').value; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'bg', 'catalog/bg'); }).then(function (u) { body.url = u; });
         } else if (t === 'frame') {
           p = P.resizeImage(file, 1200, 0.92, true).then(function (r) { body.inset = +$('aI').value; return P.upload(new File([r.blob], P.slug(name) + '.png', { type: 'image/png' }), 'frame', 'catalog/frame'); }).then(function (u) { body.url = u; });
+        } else if (t === 'ogimage') {
+          p = P.resizeImage(file, 1200, 0.85).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'og', 'catalog/og'); }).then(function (u) { body.url = u; });
         } else { p = P.upload(file, 'music', 'catalog/music').then(function (u) { body.url = u; }); }
         return p.then(function () { st('Guardando…'); return P.api('POST', '/api/sa/catalog', body); }).then(done);
       }).then(function () { st(''); });
@@ -301,18 +322,28 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     function done() { closeModal(); return loadCat().then(render).then(function () { P.toast('Agregado al catálogo'); }); }
   }
 
+  function editTpl(it) {
+    modal('<h2>Editar plantilla</h2><div class="field"><label for="tN">Nombre</label><input id="tN" maxlength="60" value="' + esc(it.name) + '"></div><div class="field"><label for="tD">Descripción</label><input id="tD" maxlength="160" value="' + esc(it.desc || '') + '"></div>' +
+      '<div class="field"><label for="tK">Tipo</label><select id="tK">' + ['boda', 'xv', 'bautizo', 'cumple', 'otro'].map(function (k) { return '<option' + (k === it.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+      '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
+    $('tX').onclick = closeModal;
+    $('tOk').onclick = function () { run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { name: $('tN').value, desc: $('tD').value, kind: $('tK').value }).then(function () { closeModal(); return loadCat().then(render); }); }); };
+  }
   function tuneBg(it) {
     var pre = function () { return 'background:' + esc(it.paper) + ' url(' + esc(it.url) + ')'; };
     modal('<h2>Ajustar fondo</h2><div class="inline" style="align-items:flex-start"><div class="prev" style="background-image:url(' + esc(it.url) + ')"></div><div style="flex:1;min-width:200px">' +
       '<div class="field"><label for="tN">Nombre</label><input type="text" id="tN" value="' + esc(it.name) + '"></div>' +
       '<div class="field"><label>Color del centro</label><input type="color" id="tP" value="' + esc(it.paper) + '"></div>' +
       '<div class="field"><label>Arriba: <b id="tTv">' + it.topPct + '</b>%</label><input type="range" id="tT" min="15" max="55" value="' + it.topPct + '"></div>' +
-      '<div class="field"><label>Abajo: <b id="tBv">' + it.botPct + '</b>%</label><input type="range" id="tB" min="15" max="55" value="' + it.botPct + '"></div></div></div>' +
+      '<div class="field"><label>Abajo: <b id="tBv">' + it.botPct + '</b>%</label><input type="range" id="tB" min="15" max="55" value="' + it.botPct + '"></div>' +
+      '<div class="field"><label>Espacio arriba del texto: <b id="tPtv">' + (it.padTop || 66) + '</b></label><input type="range" id="tPt" min="30" max="120" value="' + (it.padTop || 66) + '"></div>' +
+      '<div class="field"><label>Espacio abajo del texto: <b id="tPbv">' + (it.padBot || 84) + '</b></label><input type="range" id="tPb" min="30" max="120" value="' + (it.padBot || 84) + '"></div></div></div>' +
       '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
     $('tT').oninput = function () { $('tTv').textContent = $('tT').value; }; $('tB').oninput = function () { $('tBv').textContent = $('tB').value; };
+    $('tPt').oninput = function () { $('tPtv').textContent = $('tPt').value; }; $('tPb').oninput = function () { $('tPbv').textContent = $('tPb').value; };
     $('tX').onclick = closeModal;
     $('tOk').onclick = function () {
-      run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { name: $('tN').value, paper: $('tP').value, topPct: +$('tT').value, botPct: +$('tB').value }).then(function () { closeModal(); return loadCat().then(render); }); });
+      run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { padTop: +$('tPt').value, padBot: +$('tPb').value, name: $('tN').value, paper: $('tP').value, topPct: +$('tT').value, botPct: +$('tB').value }).then(function () { closeModal(); return loadCat().then(render); }); });
     };
   }
 

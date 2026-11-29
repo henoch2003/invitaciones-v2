@@ -49,9 +49,19 @@ module.exports = async (req, res) => {
     const origin = 'https://' + host;
     const p = d.date.split('-').map(Number);
     const wd = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
-    const title = `Boda · ${d.groom} y ${d.bride}`;
-    const desc = `Estás invitado(a) a nuestra boda: ${DIA[wd]} ${p[2]} de ${MES[p[1] - 1]} de ${p[0]}, ${d.time} h${d.ceremony.place ? ', ' + d.ceremony.place : ''}.`;
-    const img = d.photo.url || (origin + '/assets/og-default.jpg');
+    const who = d.groom + (d.bride ? (d.kind === 'boda' ? ' y ' : ' ') + d.bride : '');
+    const K = {
+      boda: ['Boda · ', 'a nuestra boda'], xv: ['XV años · ', 'a mis XV años'], bautizo: ['Bautizo · ', 'al bautizo'],
+      cumple: ['Cumpleaños · ', 'a mi cumpleaños'], otro: ['Invitación · ', 'a nuestro evento'],
+    }[d.kind] || ['Invitación · ', 'a nuestro evento'];
+    const sh = d.share || {};
+    const title = sh.title || (K[0] + who);
+    const desc = sh.description || `Estás invitado(a) ${K[1]}: ${DIA[wd]} ${p[2]} de ${MES[p[1] - 1]} de ${p[0]}, ${d.time} h${d.ceremony.place ? ', ' + d.ceremony.place : ''}.`;
+    const abs = (u) => (/^https?:\/\//i.test(u) ? u : origin + u);
+    let img = '';
+    if (sh.imageId === 'custom' && sh.imageUrl) img = sh.imageUrl;
+    else if (theme.shareImage && theme.shareImage.url) img = abs(theme.shareImage.url);
+    if (!img) img = d.photo.url || (origin + '/assets/og-default.jpg');
     const meta = [
       `<title>${esc(title)}</title>`,
       `<meta name="description" content="${esc(desc)}">`,

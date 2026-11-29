@@ -1,0 +1,19 @@
+/* Tipografías disponibles para los clientes (todas propias, sin Google). */
+@font-face { font-family: "Great Vibes"; font-weight: 400; font-display: swap; src: url(/assets/fonts/great-vibes.woff2) format("woff2"); }
+@font-face { font-family: "Allura"; font-weight: 400; font-display: swap; src: url(/assets/fonts/allura.woff2) format("woff2"); }
+@font-face { font-family: "Pinyon Script"; font-weight: 400; font-display: swap; src: url(/assets/fonts/pinyon.woff2) format("woff2"); }
+@font-face { font-family: "Alex Brush"; font-weight: 400; font-display: swap; src: url(/assets/fonts/alex-brush.woff2) format("woff2"); }
+@font-face { font-family: "Parisienne"; font-weight: 400; font-display: swap; src: url(/assets/fonts/parisienne.woff2) format("woff2"); }
+@font-face { font-family: "Dancing Script"; font-weight: 400 700; font-display: swap; src: url(/assets/fonts/dancing.woff2) format("woff2"); }
+@font-face { font-family: "Marcellus"; font-weight: 400; font-display: swap; src: url(/assets/fonts/marcellus.woff2) format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 400; font-display: swap; src: url(/assets/fonts/cinzel-400.woff2) format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 700; font-display: swap; src: url(/assets/fonts/cinzel-700.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 400; font-display: swap; src: url(/assets/fonts/playfair-400.woff2) format("woff2"); }
+@font-face { font-family: "Playfair Display"; font-weight: 700; font-display: swap; src: url(/assets/fonts/playfair-700.woff2) format("woff2"); }
+@font-face { font-family: "Lora"; font-weight: 400; font-display: swap; src: url(/assets/fonts/lora-400.woff2) format("woff2"); }
+@font-face { font-family: "Lora"; font-weight: 700; font-display: swap; src: url(/assets/fonts/lora-700.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 400; font-display: swap; src: url(/assets/fonts/montserrat-400.woff2) format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; font-display: swap; src: url(/assets/fonts/montserrat-600.woff2) format("woff2"); }
+@font-face { font-family: "Outfit"; font-weight: 400; font-display: swap; src: url(/assets/fonts/outfit-400.woff2) format("woff2"); }
+@font-face { font-family: "Outfit"; font-weight: 700; font-display: swap; src: url(/assets/fonts/outfit-700.woff2) format("woff2"); }
+@font-face { font-family: "Bungee"; font-weight: 400; font-display: swap; src: url(/assets/fonts/bungee.woff2) format("woff2"); }

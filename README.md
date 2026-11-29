@@ -35,3 +35,15 @@ Todos entran por `/login`.
 - Mantén los videos de entrada por debajo de ~4 MB (formato vertical 9:16) para que abran rápido; se muestran completos.
 - Probado con bases simuladas (API, permisos, vigencia, regalos, catálogo y pantallas). La subida real a Blob y el cron solo se pueden probar ya desplegado.
 - Límites de Vercel Hobby: máximo 12 funciones (aquí se usan 2) y los archivos se suben directo a Blob por el límite de 4,5 MB.
+
+
+## Novedades v2: plantillas y personalización
+
+- **Plantillas listas** (7 incluidas: boda, pedida de mano, 2 de XV, bautizo, 2 de cumpleaños). El cliente las elige en su panel («Usar completa» o «Solo diseño») y luego modifica todo.
+- **Superadmin → pestaña Plantillas**: ocultar/mostrar, editar nombre/descripción/tipo y crear nuevas desde la tarjeta de cualquier cliente (se copian diseño y textos, nunca sus fotos).
+- **Superadmin → Imágenes al compartir**: galería de imágenes 1200×630 que los clientes pueden elegir para el link (o subir la suya).
+- El cliente puede cambiar: letra de nombres y encabezados (14 tipografías), hasta 4 botones (ubicación, vestimenta, regalos, confirmar), 8 estilos de calendario, páginas extra (encabezado + texto, hasta 6), título/descripción/imagen al compartir y QR de pago.
+- Fondos: sliders de espacio superior/inferior para que los nombres no choquen con adornos.
+
+## Vercel
+En la carpeta `api/` deben existir **solo** `page.js` y `router.js` (límite de 12 funciones del plan Hobby). Variables: `ADMIN_PASSWORD`, `ADMIN_USER`, `SESSION_SECRET`, Upstash (KV_*), `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, opcional `HOME_CARD`.
