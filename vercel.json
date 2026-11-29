@@ -1,4 +1,25 @@
 {
-  "outputDirectory": "public",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/c/:slug",
+      "destination": "/api/page?slug=:slug"
+    }
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "lib/templates/**"
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 8 * * *"
+    }
+  ],
+  "outputDirectory": "public"
 }

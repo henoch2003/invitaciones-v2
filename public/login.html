@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Iniciar sesión</title>
+<link rel="stylesheet" href="/assets/panel.css">
+<style>
+body { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #fef8f1 url(/assets/bg/bg-rosas-argollas.webp) no-repeat top center / 100% auto; }
+.box { width: 100%; max-width: 380px; margin-top: 18vh; padding: 28px 26px 24px; background: rgba(255,255,255,.96); border: 1px solid #dcc27f; border-radius: 20px; box-shadow: 0 14px 40px rgba(40,50,35,.2); }
+h1 { font-family: "Great Vibes", cursive; font-weight: 400; font-size: 2.8rem; text-align: center; line-height: 1.1; margin-bottom: 4px; }
+p.sub { text-align: center; color: var(--mut); margin: 0 0 18px; }
+.err { color: var(--bad); min-height: 1.3em; margin: 0 0 8px; font-size: .9rem; }
+</style></head>
+<body>
+<form class="box" id="f" novalidate>
+  <h1>Bienvenido</h1>
+  <p class="sub">Entra para editar tu invitación</p>
+  <div class="field"><label for="u">Usuario</label><input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+  <div class="field"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password"></div>
+  <p class="err" id="e" role="alert"></p>
+  <button class="btn pri" style="width:100%" id="go" type="submit">Entrar</button>
+</form>
+<script src="/assets/panel.js"></script>
+<script>
+var $ = P.$;
+P.api('GET', '/api/auth/me').then(function (d) { if (d.role === 'super') location.replace('/superadmin'); else if (d.role === 'client') location.replace('/panel'); }).catch(function () {});
+$('f').addEventListener('submit', function (e) {
+  e.preventDefault(); $('e').textContent = '';
+  var u = $('u').value.trim(), p = $('p').value;
+  if (!u || !p) { $('e').textContent = 'Escribe tu usuario y contraseña.'; return; }
+  $('go').disabled = true;
+  fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) })
+    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'No se pudo entrar'); return d; }); })
+    .then(function (d) { location.href = d.role === 'super' ? '/superadmin' : '/panel'; })
+    .catch(function (x) { $('e').textContent = x.message; $('go').disabled = false; });
+});
+</script></body></html>

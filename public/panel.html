@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Mi invitación · Panel</title>
+<link rel="stylesheet" href="/assets/panel.css">
+<style>
+header.top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 18px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(6px); }
+header.top h1 { font-size: 1.5rem; margin-right: auto; }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 22px; max-width: 1280px; margin: 0 auto; padding: 18px; align-items: start; }
+@media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } .pv { display: none; } .pvbtn { display: inline-flex !important; } }
+.pvbtn { display: none; }
+.admin-bar { background: #2f3a2b; color: #fff; padding: 8px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.admin-bar a { color: #f1d684; }
+details.sec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+details.sec > summary { cursor: pointer; list-style: none; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.25rem; color: var(--pri); user-select: none; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::after { content: "▾"; margin-left: auto; color: var(--mut); transition: transform .2s; }
+details.sec[open] > summary::after { transform: rotate(180deg); }
+details.sec > .in { padding: 4px 16px 16px; }
+.pv { position: sticky; top: 70px; }
+.phone { width: 100%; max-width: 390px; margin: 0 auto; border: 10px solid #1d241a; border-radius: 34px; overflow: hidden; background: #fff; box-shadow: 0 12px 34px rgba(0,0,0,.28); height: min(780px, calc(100vh - 150px)); }
+.phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+.tabs { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.tabs button { min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: .82rem; }
+.tabs button.on { background: var(--pri); color: #fff; border-color: var(--pri); }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.opt { position: relative; border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 6px; cursor: pointer; text-align: center; font-size: .78rem; line-height: 1.2; color: var(--ink); min-width: 0; }
+.opt:hover { border-color: var(--pri2); }
+.opt.on { border-color: var(--pri); box-shadow: 0 0 0 3px rgba(80,97,74,.18); }
+.opt .th { aspect-ratio: 9/16; border-radius: 8px; background: #e8eadf center / cover no-repeat; margin-bottom: 6px; display: grid; place-items: center; color: var(--mut); font-size: 1.6rem; }
+.opt .th.sq { aspect-ratio: 1; }
+.opt .dots { display: flex; justify-content: center; gap: 3px; margin: 6px 0; }
+.opt .dots i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.opt span.n { display: block; overflow-wrap: anywhere; }
+.fm { width: 52px; height: 62px; margin: 6px auto 8px; background: linear-gradient(135deg, #f7e3a4, #a47c2c 50%, #f1d684); padding: 4px; }
+.fm i { display: block; width: 100%; height: 100%; background: #dfe3d5 linear-gradient(160deg, #c8cfba, #9aa88d); }
+.fm.oval-gold, .fm.oval-gold i { border-radius: 50%; } .fm.circle-double { width: 56px; height: 56px; border-radius: 50%; } .fm.circle-double i { border-radius: 50%; }
+.fm.arch, .fm.arch i { border-radius: 30px 30px 4px 4px; } .fm.rounded, .fm.rounded i { border-radius: 14px; }
+.fm.polaroid { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); padding: 4px 4px 14px; transform: rotate(-3deg); } .fm.polaroid i { aspect-ratio: 1; height: auto; }
+.fm.heart { clip-path: path('M26 58 C5 40 0 26 0 17 C0 6 8 0 16 0 C21 0 25 3 26 8 C27 3 31 0 36 0 C44 0 52 6 52 17 C52 26 47 40 26 58 Z'); padding: 3px; } .fm.heart i { clip-path: path('M26 56 C6 39 2 26 2 17 C2 8 8 3 16 3 C21 3 25 6 26 10 C27 6 31 3 36 3 C44 3 50 8 50 17 C50 26 46 39 26 56 Z'); }
+.fm.diamond { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); padding: 7px; } .fm.diamond i { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.fm.none { background: none; } .fm.none i { border-radius: 8px; }
+.fm img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.photo-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.photo-box img { width: 92px; height: 112px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #eef0e7; }
+.glist { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 10px; }
+.gitem { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #eef0e7; aspect-ratio: 1; }
+.gitem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gitem .bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 3px; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.gitem button { width: 26px; height: 26px; border: 0; border-radius: 6px; background: rgba(255,255,255,.92); cursor: pointer; line-height: 1; }
+.fgroup { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fafbf7; }
+.swrow { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.swrow input[type=text] { flex: 1; }
+.sub { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 1.1rem; color: var(--pri); margin: 14px 0 8px; }
+.stat { display: flex; gap: 22px; flex-wrap: wrap; margin: 4px 0 12px; }
+.stat b { display: block; font-size: 1.4rem; font-family: "Cormorant Garamond", serif; color: var(--pri); }
+.saved { font-size: .85rem; color: var(--mut); min-width: 90px; }
+.link { word-break: break-all; padding: 10px 12px; border: 1px dashed var(--pri2); border-radius: 10px; background: #f6f8f1; }
+.warns { padding-left: 18px; margin: 8px 0; color: #6e5518; }
+</style></head>
+<body>
+<div class="admin-bar" id="adminBar" hidden><span>Estás editando la tarjeta de un cliente como superadministrador.</span><a href="/superadmin">← Volver a clientes</a></div>
+<header class="top">
+  <h1>Mi invitación</h1>
+  <span class="chip" id="stChip">Cargando…</span>
+  <span class="saved" id="saved"></span>
+  <button class="btn pvbtn" id="pvOpen" type="button">Ver vista previa</button>
+  <button class="btn pri" id="pubBtn" type="button" disabled>Publicar</button>
+  <button class="btn" id="pwBtn" type="button">Contraseña</button>
+  <button class="btn" id="outBtn" type="button">Salir</button>
+</header>
+
+<div class="wrap">
+<main id="ed">
+
+<details class="sec" open><summary>1 · Novios y portada</summary><div class="in">
+  <div class="row">
+    <div class="field"><label for="f_groom">Nombre del novio</label><input id="f_groom" type="text" data-p="groom" maxlength="40"></div>
+    <div class="field"><label for="f_bride">Nombre de la novia</label><input id="f_bride" type="text" data-p="bride" maxlength="40"></div>
+  </div>
+  <div class="field"><label for="f_kicker">Título pequeño</label><input id="f_kicker" type="text" data-p="kicker" maxlength="40"></div>
+  <div class="field"><label for="f_blessing">Frase de bendición (arriba)</label><textarea id="f_blessing" data-p="blessing" rows="2" maxlength="160"></textarea></div>
+  <div class="field"><label for="f_invite">Invitación</label><textarea id="f_invite" data-p="invite" rows="2" maxlength="260"></textarea></div>
+  <div class="field"><label for="f_quote">Palabras de los novios (opcional)</label><textarea id="f_quote" data-p="quote" rows="4" maxlength="700" placeholder="Un mensaje especial para tus invitados…"></textarea><small>Se muestra debajo de la invitación.</small></div>
+  <div class="field"><label for="f_thanks">Mensaje final</label><input id="f_thanks" type="text" data-p="thanks" maxlength="60"></div>
+
+  <p class="sub">Foto de los novios</p>
+  <div class="photo-box">
+    <img id="photoImg" alt="" hidden>
+    <div class="inline">
+      <button class="btn" id="photoUp" type="button">Subir foto</button>
+      <button class="btn bad" id="photoDel" type="button" hidden>Quitar</button>
+      <input type="file" id="photoFile" accept="image/*" hidden>
+    </div>
+  </div>
+  <div class="lbl" style="margin-bottom:8px">Marco de la foto</div>
+  <div class="opts" id="frames"></div>
+</div></details>
+
+<details class="sec"><summary>2 · Fecha y hora</summary><div class="in">
+  <div class="row">
+    <div class="field"><label for="f_date">Fecha de la boda</label><input id="f_date" type="date" data-p="date"></div>
+    <div class="field"><label for="f_time">Hora</label><input id="f_time" type="time" data-p="time"></div>
+  </div>
+  <div class="field"><label for="f_tz">Zona horaria</label>
+    <select id="f_tz" data-p="tz">
+      <option value="-05:00">Ecuador, Perú, Colombia, Panamá (UTC−5)</option><option value="-06:00">México (centro), Centroamérica (UTC−6)</option>
+      <option value="-04:00">Bolivia, Venezuela, Chile (invierno) (UTC−4)</option><option value="-03:00">Argentina, Uruguay, Brasil (UTC−3)</option>
+      <option value="-07:00">México (Pacífico), EE. UU. Montaña (UTC−7)</option><option value="-08:00">EE. UU. Pacífico (UTC−8)</option>
+      <option value="-05:00" disabled>—</option><option value="+01:00">España, Europa central, invierno (UTC+1)</option><option value="+02:00">España, Europa central, verano (UTC+2)</option>
+    </select><small>La cuenta regresiva y el calendario se actualizan solos con esta fecha y hora.</small></div>
+</div></details>
+
+<details class="sec"><summary>3 · Lugar de la ceremonia y recepción</summary><div class="in">
+  <p class="sub" style="margin-top:4px">Ceremonia</p>
+  <div class="field"><label for="f_ct">Título</label><input id="f_ct" type="text" data-p="ceremony.title" maxlength="60"></div>
+  <div class="field"><label for="f_cp">Lugar</label><input id="f_cp" type="text" data-p="ceremony.place" maxlength="120" placeholder="Iglesia San Francisco de Asís"></div>
+  <div class="field"><label for="f_ca">Dirección (opcional)</label><input id="f_ca" type="text" data-p="ceremony.address" maxlength="200"></div>
+  <div class="field"><label for="f_cm">Link de Google Maps</label><input id="f_cm" type="url" data-p="ceremony.mapsUrl" maxlength="600" placeholder="https://maps.app.goo.gl/…"><small>En Google Maps toca «Compartir» y copia el link. Si lo dejas vacío, el botón «Ver ubicación» no aparece.</small></div>
+  <p class="sub">Recepción / fiesta (opcional)</p>
+  <label class="switch"><input type="checkbox" data-p="reception.enabled"> Mostrar recepción</label>
+  <div id="recBox" style="margin-top:10px">
+    <div class="row">
+      <div class="field"><label for="f_rt">Título</label><input id="f_rt" type="text" data-p="reception.title" maxlength="60"></div>
+      <div class="field"><label for="f_rh">Hora</label><input id="f_rh" type="time" data-p="reception.time"></div>
+    </div>
+    <div class="field"><label for="f_rp">Lugar</label><input id="f_rp" type="text" data-p="reception.place" maxlength="120"></div>
+    <div class="field"><label for="f_ra">Dirección</label><input id="f_ra" type="text" data-p="reception.address" maxlength="200"></div>
+    <div class="field"><label for="f_rm">Link de Google Maps</label><input id="f_rm" type="url" data-p="reception.mapsUrl" maxlength="600"></div>
+  </div>
+</div></details>
+
+<details class="sec"><summary>4 · Padres y padrinos</summary><div class="in">
+  <div class="field"><label for="f_ft">Frase del recuadro</label><textarea id="f_ft" data-p="familiesTitle" rows="2" maxlength="160"></textarea></div>
+  <div id="fams"></div>
+  <button class="btn sm" id="addFam" type="button">+ Agregar grupo (ej. madrinas)</button>
+</div></details>
+
+<details class="sec"><summary>5 · Código de vestimenta</summary><div class="in">
+  <label class="switch"><input type="checkbox" data-p="dress.enabled"> Mostrar esta sección</label>
+  <div style="margin-top:12px">
+    <div class="row">
+      <div class="field"><label for="f_dt">Título</label><input id="f_dt" type="text" data-p="dress.title" maxlength="60"></div>
+      <div class="field"><label for="f_ds">Estilo</label><input id="f_ds" type="text" data-p="dress.style" maxlength="40" placeholder="Casual, formal, etiqueta…"></div>
+    </div>
+    <div class="field"><label for="f_dn">Mensaje</label><textarea id="f_dn" data-p="dress.note" rows="2" maxlength="200"></textarea></div>
+    <div class="field"><label for="f_da">Aviso (qué evitar)</label><textarea id="f_da" data-p="dress.avoid" rows="2" maxlength="200"></textarea></div>
+    <div class="lbl" style="margin-bottom:8px">Colores sugeridos</div>
+    <div id="colors"></div>
+    <button class="btn sm" id="addColor" type="button">+ Agregar color</button>
+  </div>
+</div></details>
+
+<details class="sec"><summary>6 · Galería de fotos</summary><div class="in">
+  <label class="switch"><input type="checkbox" data-p="gallery.enabled"> Mostrar la galería</label>
+  <div class="field" style="margin-top:12px"><label for="f_gt">Título</label><input id="f_gt" type="text" data-p="gallery.title" maxlength="60"></div>
+  <div class="inline"><button class="btn" id="galUp" type="button">Subir fotos</button><span id="galInfo" class="saved"></span><input type="file" id="galFile" accept="image/*" multiple hidden></div>
+  <div class="glist" id="gal"></div>
+  <small style="color:var(--mut)">Hasta 40 fotos. Se reducen automáticamente para que carguen rápido. Se muestran como un collage.</small>
+</div></details>
+
+<details class="sec"><summary>7 · Confirmación de asistencia</summary><div class="in">
+  <label class="switch"><input type="checkbox" data-p="rsvp.enabled"> Mostrar el botón «Confirmar asistencia»</label>
+  <div class="row" style="margin-top:12px">
+    <div class="field"><label for="f_cc">País</label>
+      <select id="f_cc" data-p="rsvp.cc"><option value="593">Ecuador (+593)</option><option value="51">Perú (+51)</option><option value="57">Colombia (+57)</option><option value="52">México (+52)</option><option value="1">EE. UU. / Canadá (+1)</option><option value="34">España (+34)</option><option value="54">Argentina (+54)</option><option value="56">Chile (+56)</option><option value="591">Bolivia (+591)</option><option value="58">Venezuela (+58)</option><option value="507">Panamá (+507)</option><option value="506">Costa Rica (+506)</option><option value="502">Guatemala (+502)</option></select></div>
+    <div class="field"><label for="f_ph">Número de WhatsApp</label><input id="f_ph" type="tel" inputmode="numeric" data-p="rsvp.phone" maxlength="14" placeholder="986894557"></div>
+  </div>
+  <small style="color:var(--mut)">Los invitados te enviarán su respuesta a este número. Escríbelo sin el 0 inicial.</small>
+</div></details>
+
+<details class="sec"><summary>8 · Mesa de regalos</summary><div class="in">
+  <label class="switch"><input type="checkbox" data-p="gifts.enabled"> Mostrar el botón «Mesa de regalos»</label>
+  <div class="field" style="margin-top:12px"><label for="f_gn">Mensaje</label><textarea id="f_gn" data-p="gifts.note" rows="2" maxlength="200"></textarea></div>
+  <button class="btn pri" id="giftsBtn" type="button">Administrar regalos y ver quién eligió</button>
+</div></details>
+
+<details class="sec"><summary>9 · Diseño: video, fondo, colores y música</summary><div class="in">
+  <p class="sub" style="margin-top:4px">Video de entrada</p><div class="opts" id="optVideo"></div>
+  <p class="sub">Fondo de la tarjeta</p><div class="opts" id="optBg"></div>
+  <p class="sub">Paleta de colores</p><div class="opts" id="optPal"></div>
+  <p class="sub">Música de fondo</p>
+  <div class="field"><label for="musicSel">Canción</label><select id="musicSel"></select></div>
+  <div class="inline" id="musicOwn">
+    <button class="btn" id="musicUp" type="button">Subir mi música</button><span id="musicName" class="saved"></span><input type="file" id="musicFile" accept="audio/*" hidden>
+  </div>
+  <audio id="musicPrev" controls style="width:100%;margin-top:10px" hidden></audio>
+  <div class="field" style="margin-top:12px"><label for="f_vol">Volumen</label><input id="f_vol" type="range" min="0.1" max="1" step="0.05" data-p="design.volume"></div>
+</div></details>
+
+<details class="sec" open><summary>10 · Compartir</summary><div class="in" id="share"></div></details>
+
+</main>
+
+<aside class="pv">
+  <div class="phone"><iframe id="pvFrame" title="Vista previa de la invitación"></iframe></div>
+  <div class="tabs"><button class="on" data-v="home" type="button">Inicio</button><button data-v="gifts" type="button">Regalos</button><button data-v="rsvp" type="button">Confirmar</button></div>
+</aside>
+</div>
+
+<div class="modal" id="pvModal" hidden><div style="padding:0;max-width:420px;height:92vh;display:flex;flex-direction:column"><div style="padding:10px;display:flex;justify-content:space-between;align-items:center"><b>Vista previa</b><button class="btn sm" id="pvClose" type="button">Cerrar</button></div><iframe id="pvFrame2" title="Vista previa" style="flex:1;border:0;width:100%"></iframe></div></div>
+<div class="modal wide" id="giftModal" hidden><div><div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)"><b>Mesa de regalos</b><button class="btn sm" id="giftClose" type="button">Cerrar</button></div><iframe id="giftFrame" title="Mesa de regalos" style="flex:1;border:0;width:100%"></iframe></div></div>
+<div class="modal" id="pwModal" hidden><div><h2>Cambiar contraseña</h2>
+  <div class="field"><label for="pw0">Contraseña actual</label><input id="pw0" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="pw1">Nueva contraseña (mínimo 6)</label><input id="pw1" type="password" autocomplete="new-password"></div>
+  <p class="note bad" id="pwErr" hidden></p>
+  <div class="inline" style="margin-top:12px"><button class="btn pri" id="pwSave" type="button">Guardar</button><button class="btn" id="pwCancel" type="button">Cancelar</button></div></div></div>
+<div class="modal" id="pubModal" hidden><div><h2 id="pubTitle">Antes de publicar</h2><div id="pubBody"></div><div class="inline" style="margin-top:14px"><button class="btn pri" id="pubGo" type="button">Publicar</button><button class="btn" id="pubNo" type="button">Seguir editando</button></div></div></div>
+
+<script src="/assets/vendor.js"></script>
+<script src="/assets/panel.js"></script>
+<script>
+(function () {
+  var $ = P.$, esc = P.esc;
+  var CID = new URLSearchParams(location.search).get('c') || '';
+  var Q = CID ? '?c=' + encodeURIComponent(CID) : '';
+  var S = { card: null, data: null, catalog: null, role: '', user: null, views: 0, blobReady: true };
+  var dirty = false, saving = false, saveT = null, frames = [];
+
+  /* ---------- Datos ---------- */
+  function get(p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S.data); }
+  function set(p, v) { var a = p.split('.'), o = S.data; while (a.length > 1) o = o[a.shift()]; o[a[0]] = v; }
+
+  function theme() {
+    var d = S.data.design, cat = S.catalog, pick = function (t, id) { return (cat[t] || []).filter(function (x) { return x.id === id && !x.hidden; })[0] || null; };
+    var first = function (t) { return (cat[t] || []).filter(function (x) { return !x.hidden; })[0] || null; };
+    var music = null;
+    if (d.musicId === 'custom' && d.musicUrl) music = { id: 'custom', name: d.musicName || 'Música', url: d.musicUrl }; else if (d.musicId) music = pick('music', d.musicId);
+    return { video: d.videoId ? pick('video', d.videoId) : null, bg: pick('background', d.bgId) || first('background'), palette: pick('palette', d.paletteId) || first('palette'), frame: pick('frame', S.data.photo.frame) || pick('frame', 'oval-gold'), music: music };
+  }
+
+  /* ---------- Vista previa ---------- */
+  function push() {
+    var msg = { type: 'card', card: { id: S.card.id, slug: S.card.slug, data: S.data }, theme: theme() };
+    frames.forEach(function (f) { if (f.ready && f.el.contentWindow) f.el.contentWindow.postMessage(msg, location.origin); });
+  }
+  function regFrame(el) { var f = { el: el, ready: false }; frames.push(f); el.src = '/c/' + encodeURIComponent(S.card.slug) + '?preview=1'; return f; }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'ready') return;
+    frames.forEach(function (f) { if (f.el.contentWindow === e.source) f.ready = true; }); push();
+  });
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      frames.forEach(function (f) { if (f.ready) f.el.contentWindow.postMessage({ type: 'goto', view: b.getAttribute('data-v') }, location.origin); });
+    });
+  });
+
+  /* ---------- Guardado automático ---------- */
+  function changed() { dirty = true; $('saved').textContent = 'Sin guardar…'; push(); clearTimeout(saveT); saveT = setTimeout(save, 1400); renderAux(); }
+  function save() {
+    clearTimeout(saveT);
+    if (saving) { saveT = setTimeout(save, 600); return Promise.resolve(); }
+    if (!dirty) return Promise.resolve();
+    saving = true; dirty = false; $('saved').innerHTML = '<span class="spin"></span> Guardando…';
+    return P.api('PUT', '/api/my/card' + Q, { data: S.data }).then(function (r) {
+      S.card = r.card; $('saved').textContent = dirty ? 'Sin guardar…' : 'Guardado ✓'; header();
+    }).catch(function (e) { dirty = true; $('saved').textContent = 'No se guardó'; P.toast(e.message, true); })
+      .then(function () { saving = false; });
+  }
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- Cabecera y estado ---------- */
+  function header() {
+    var st = S.card.status, c = $('stChip'), pub = $('pubBtn');
+    var map = { published: ['ok', 'Publicada'], draft: ['warn', 'Borrador'], expired: ['bad', 'Vencida'], purged: ['bad', 'Finalizada'] };
+    c.className = 'chip ' + map[st][0]; c.textContent = map[st][1];
+    pub.textContent = st === 'published' ? 'Despublicar' : 'Publicar'; pub.className = 'btn ' + (st === 'published' ? '' : 'gold'); pub.disabled = (st === 'expired' || st === 'purged') && S.role !== 'super';
+    renderShare();
+  }
+
+  /* ---------- Campos simples ---------- */
+  function bindFields() {
+    document.querySelectorAll('[data-p]').forEach(function (el) {
+      var p = el.getAttribute('data-p'), v = get(p);
+      if (el.type === 'checkbox') el.checked = !!v;
+      else {
+        if (el.tagName === 'SELECT' && v != null && ![].some.call(el.options, function (o) { return o.value === String(v); })) { var o = document.createElement('option'); o.value = v; o.textContent = '+' + v; el.appendChild(o); }
+        el.value = v == null ? '' : v;
+      }
+      el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () {
+        var val = el.type === 'checkbox' ? el.checked : el.type === 'range' ? parseFloat(el.value) : el.value;
+        set(p, val); changed(); if (p === 'reception.enabled') recToggle();
+      });
+    });
+    recToggle();
+  }
+  function recToggle() { $('recBox').style.display = S.data.reception.enabled ? '' : 'none'; }
+
+  /* ---------- Foto y marcos ---------- */
+  function renderPhoto() {
+    var u = S.data.photo.url; $('photoImg').hidden = !u; if (u) $('photoImg').src = u; $('photoDel').hidden = !u; $('photoUp').textContent = u ? 'Cambiar foto' : 'Subir foto';
+  }
+  function guard() { if (!S.blobReady) { P.toast('Falta conectar Vercel Blob (Storage → Create → Blob) para subir archivos.', true); return false; } return true; }
+  $('photoUp').addEventListener('click', function () { if (guard()) $('photoFile').click(); });
+  $('photoFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    $('photoUp').disabled = true; $('photoUp').innerHTML = '<span class="spin"></span> Subiendo…';
+    P.resizeImage(f, 1100, .85).then(function (r) { return P.upload(r.blob, 'photo', 'cards/' + S.card.id + '/photo', { cid: S.card.id }); })
+      .then(function (url) { S.data.photo.url = url; renderPhoto(); changed(); })
+      .catch(function (e) { P.toast(e.message, true); })
+      .then(function () { $('photoUp').disabled = false; renderPhoto(); });
+  });
+  $('photoDel').addEventListener('click', function () { S.data.photo.url = ''; renderPhoto(); changed(); });
+
+  function renderFrames() {
+    $('frames').innerHTML = (S.catalog.frame || []).filter(function (f) { return !f.hidden; }).map(function (f) {
+      var sel = S.data.photo.frame === f.id;
+      var shape = f.url ? '<div class="fm none"><img src="' + esc(f.url) + '" alt=""></div>' : '<div class="fm ' + esc(f.id) + '"><i></i></div>';
+      return '<button type="button" class="opt' + (sel ? ' on' : '') + '" data-id="' + esc(f.id) + '">' + shape + '<span class="n">' + esc(f.name) + '</span></button>';
+    }).join('');
+    $('frames').querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { S.data.photo.frame = b.getAttribute('data-id'); renderFrames(); changed(); }); });
+  }
+
+  /* ---------- Familias ---------- */
+  function renderFams() {
+    $('fams').innerHTML = S.data.families.map(function (g, i) {
+      return '<div class="fgroup"><div class="field"><label>Título del grupo</label><input type="text" data-i="' + i + '" data-k="title" value="' + esc(g.title) + '" maxlength="60"></div>' +
+        '<div class="field"><label>Nombres (uno por línea)</label><textarea data-i="' + i + '" data-k="lines" rows="3">' + esc(g.lines.join('\n')) + '</textarea></div>' +
+        '<button class="btn sm bad" data-del="' + i + '" type="button">Quitar grupo</button></div>';
+    }).join('');
+    $('fams').querySelectorAll('[data-k]').forEach(function (el) {
+      el.addEventListener('input', function () { var g = S.data.families[+el.getAttribute('data-i')]; if (el.getAttribute('data-k') === 'title') g.title = el.value; else g.lines = el.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); changed(); });
+    });
+    $('fams').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { S.data.families.splice(+b.getAttribute('data-del'), 1); renderFams(); changed(); }); });
+  }
+  $('addFam').addEventListener('click', function () { if (S.data.families.length >= 8) return; S.data.families.push({ title: 'Nuevo grupo', lines: ['Nombre'] }); renderFams(); changed(); });
+
+  /* ---------- Colores de vestimenta ---------- */
+  function renderColors() {
+    $('colors').innerHTML = S.data.dress.colors.map(function (c, i) {
+      return '<div class="swrow"><input type="color" value="' + esc(c.hex) + '" data-i="' + i + '" aria-label="Color"><input type="text" value="' + esc(c.name) + '" data-i="' + i + '" maxlength="30" placeholder="Nombre del color" aria-label="Nombre"><button class="btn sm bad" data-del="' + i + '" type="button" aria-label="Quitar">✕</button></div>';
+    }).join('');
+    $('colors').querySelectorAll('input[type=color]').forEach(function (el) { el.addEventListener('input', function () { S.data.dress.colors[+el.getAttribute('data-i')].hex = el.value; changed(); }); });
+    $('colors').querySelectorAll('input[type=text]').forEach(function (el) { el.addEventListener('input', function () { S.data.dress.colors[+el.getAttribute('data-i')].name = el.value; changed(); }); });
+    $('colors').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { S.data.dress.colors.splice(+b.getAttribute('data-del'), 1); renderColors(); changed(); }); });
+  }
+  $('addColor').addEventListener('click', function () { if (S.data.dress.colors.length >= 10) return; S.data.dress.colors.push({ name: 'Nuevo color', hex: '#a9b79d' }); renderColors(); changed(); });
+
+  /* ---------- Galería ---------- */
+  function renderGal() {
+    var ph = S.data.gallery.photos;
+    $('gal').innerHTML = ph.map(function (p, i) {
+      return '<div class="gitem"><img src="' + esc(p.url) + '" alt="Foto ' + (i + 1) + '" loading="lazy"><div class="bar"><span><button data-m="' + i + '" data-d="-1" type="button" aria-label="Mover antes">←</button> <button data-m="' + i + '" data-d="1" type="button" aria-label="Mover después">→</button></span><button data-x="' + i + '" type="button" aria-label="Quitar">✕</button></div></div>';
+    }).join('');
+    $('gal').querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', function () { ph.splice(+b.getAttribute('data-x'), 1); renderGal(); changed(); }); });
+    $('gal').querySelectorAll('[data-m]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-m'), j = i + +b.getAttribute('data-d'); if (j < 0 || j >= ph.length) return; var t = ph[i]; ph[i] = ph[j]; ph[j] = t; renderGal(); changed(); }); });
+    $('galInfo').textContent = ph.length + ' / 40 fotos';
+  }
+  $('galUp').addEventListener('click', function () { if (guard()) $('galFile').click(); });
+  $('galFile').addEventListener('change', function () {
+    var files = [].slice.call(this.files); this.value = ''; if (!files.length) return;
+    var room = 40 - S.data.gallery.photos.length; if (files.length > room) { files = files.slice(0, room); P.toast('Solo caben ' + room + ' fotos más.', true); }
+    var n = 0, fails = 0; $('galUp').disabled = true;
+    files.reduce(function (p, f) {
+      return p.then(function () {
+        $('galInfo').innerHTML = '<span class="spin"></span> Subiendo ' + (++n) + ' de ' + files.length + '…';
+        return P.resizeImage(f, 1600, .82).then(function (r) { return P.upload(r.blob, 'gallery', 'cards/' + S.card.id + '/gallery', { cid: S.card.id }).then(function (url) { S.data.gallery.photos.push({ url: url, w: r.w, h: r.h }); renderGal(); changed(); }); })
+          .catch(function (e) { fails++; P.toast(e.message, true); });
+      });
+    }, Promise.resolve()).then(function () { $('galUp').disabled = false; renderGal(); if (!fails) P.toast('Fotos subidas'); });
+  });
+
+  /* ---------- Diseño ---------- */
+  function renderPickers() {
+    var cat = S.catalog, d = S.data.design, vis = function (t) { return (cat[t] || []).filter(function (x) { return !x.hidden; }); };
+    $('optVideo').innerHTML = '<button type="button" class="opt' + (!d.videoId ? ' on' : '') + '" data-id=""><div class="th">∅</div><span class="n">Sin video</span></button>' +
+      vis('video').map(function (v) { return '<button type="button" class="opt' + (d.videoId === v.id ? ' on' : '') + '" data-id="' + esc(v.id) + '"><div class="th" style="' + (v.poster ? 'background-image:url(\'' + esc(v.poster) + '\')' : '') + '">' + (v.poster ? '' : '▶') + '</div><span class="n">' + esc(v.name) + '</span></button>'; }).join('');
+    $('optBg').innerHTML = vis('background').map(function (b) { return '<button type="button" class="opt' + (d.bgId === b.id ? ' on' : '') + '" data-id="' + esc(b.id) + '"><div class="th" style="background-image:url(\'' + esc(b.url) + '\')"></div><span class="n">' + esc(b.name) + '</span></button>'; }).join('');
+    $('optPal').innerHTML = vis('palette').map(function (p) { return '<button type="button" class="opt' + (d.paletteId === p.id ? ' on' : '') + '" data-id="' + esc(p.id) + '"><div class="dots">' + [p.dark, p.mid, p.gold, P.mixHex(p.mid, '#ffffff', .75)].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><span class="n">' + esc(p.name) + '</span></button>'; }).join('');
+    [['optVideo', 'videoId'], ['optBg', 'bgId'], ['optPal', 'paletteId']].forEach(function (x) {
+      $(x[0]).querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { S.data.design[x[1]] = b.getAttribute('data-id'); renderPickers(); changed(); }); });
+    });
+    var sel = $('musicSel'), opts = '<option value="">Sin música</option>' + vis('music').map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '<option value="custom">Mi propia música (subir archivo)</option>';
+    sel.innerHTML = opts; sel.value = d.musicId || '';
+    $('musicOwn').style.display = d.musicId === 'custom' ? '' : 'none';
+    $('musicName').textContent = d.musicUrl ? (d.musicName || 'Archivo subido') : 'Aún no subes ningún archivo';
+    var cur = theme().music, a = $('musicPrev'); a.hidden = !cur; if (cur && a.getAttribute('src') !== cur.url) a.src = cur.url;
+  }
+  $('musicSel').addEventListener('change', function () { S.data.design.musicId = this.value; renderPickers(); changed(); });
+  $('musicUp').addEventListener('click', function () { if (guard()) $('musicFile').click(); });
+  $('musicFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    if (f.size > 12 * 1024 * 1024) { P.toast('El archivo es muy pesado (máximo 12 MB).', true); return; }
+    $('musicUp').disabled = true; $('musicName').innerHTML = '<span class="spin"></span> Subiendo…';
+    P.upload(f, 'music', 'cards/' + S.card.id + '/music', { cid: S.card.id }).then(function (url) {
+      S.data.design.musicId = 'custom'; S.data.design.musicUrl = url; S.data.design.musicName = f.name.replace(/\.[^.]+$/, '').slice(0, 60); renderPickers(); changed();
+    }).catch(function (e) { P.toast(e.message, true); }).then(function () { $('musicUp').disabled = false; renderPickers(); });
+  });
+
+  /* ---------- Compartir ---------- */
+  function linkUrl() { return location.origin + '/c/' + S.card.slug; }
+  function renderShare() {
+    var c = S.card, pubd = c.status === 'published', h = '';
+    h += '<div class="stat"><div><b>' + S.views + '</b>visitas</div>' + (pubd ? '<div><b>' + Math.max(0, P.daysLeft(c.expiresAt)) + '</b>días de vigencia</div>' : '') + '</div>';
+    if (c.status === 'draft' || c.status === 'published') {
+      h += '<div class="lbl" style="margin-bottom:6px">Link para tus invitados</div><div class="link">' + esc(linkUrl()) + '</div>';
+      h += '<div class="inline" style="margin-top:10px"><button class="btn" id="cpLink" type="button">Copiar link</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Estás invitado(a) a nuestra boda 💍 ' + linkUrl()) + '">Compartir por WhatsApp</a><a class="btn" target="_blank" rel="noopener" href="' + esc(linkUrl()) + '">Abrir</a></div>';
+      if (!pubd) h += '<p class="note" style="margin-top:12px">Todavía es un borrador: el link no funciona para tus invitados hasta que pulses <b>Publicar</b>. ' + (S.user.durationDays ? 'Al publicar, estará activa por ' + S.user.durationDays + ' días.' : '') + '</p>';
+      else h += '<p class="note" style="margin-top:12px">Tu invitación estará publicada hasta el <b>' + P.fmtDate(c.expiresAt) + '</b>. Después se borrarán las fotos y archivos para liberar espacio.</p>';
+      h += '<div style="margin-top:14px"><div class="lbl" style="margin-bottom:6px">Código QR</div><img id="qrImg" alt="Código QR de la invitación" width="150" height="150" style="border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff"><div><a class="btn sm" id="qrDl" download="qr-invitacion.png" style="margin-top:8px">Descargar QR</a></div></div>';
+    } else h += '<p class="note bad">Esta invitación ' + (c.status === 'expired' ? 'terminó su vigencia. Pide a tu proveedor que la extienda.' : 'ya finalizó y sus archivos fueron borrados.') + '</p>';
+    $('share').innerHTML = h;
+    var cp = $('cpLink'); if (cp) cp.addEventListener('click', function () { try { navigator.clipboard.writeText(linkUrl()).then(function () { P.toast('Link copiado'); }); } catch (e) { P.toast(linkUrl()); } });
+    if ($('qrImg') && window.QR) window.QR.toDataURL(linkUrl(), { width: 300, margin: 1, color: { dark: '#2f3a2b', light: '#ffffff' } }).then(function (u) { $('qrImg').src = u; $('qrDl').href = u; });
+  }
+  function renderAux() { /* reservado */ }
+
+  /* ---------- Publicar ---------- */
+  function warnings() {
+    var d = S.data, w = [];
+    if (/^Nombre del (novio|novia)$/.test(d.groom) || /^Nombre del (novio|novia)$/.test(d.bride)) w.push('Todavía están los nombres de ejemplo de los novios.');
+    if (!d.ceremony.mapsUrl) w.push('Falta el link de Google Maps (no aparecerá el botón «Ver ubicación»).');
+    if (d.rsvp.enabled && !d.rsvp.phone) w.push('Falta el número de WhatsApp para confirmar asistencia.');
+    if (!d.photo.url) w.push('No subiste la foto de los novios.');
+    return w;
+  }
+  function doPublish() {
+    $('pubGo').disabled = true;
+    save().then(function () { return P.api('POST', '/api/my/publish' + Q); }).then(function (r) {
+      S.card = r.card; header(); $('pubModal').hidden = true; P.toast('¡Tu invitación está publicada!');
+      document.querySelectorAll('details.sec')[9].open = true; $('share').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function (e) { P.toast(e.message, true); }).then(function () { $('pubGo').disabled = false; });
+  }
+  $('pubBtn').addEventListener('click', function () {
+    if (S.card.status === 'published') {
+      if (confirm('Si despublicas, tus invitados ya no podrán abrir el link hasta que vuelvas a publicar. ¿Continuar?')) P.api('POST', '/api/my/unpublish' + Q).then(function (r) { S.card = r.card; header(); P.toast('Invitación despublicada'); }).catch(function (e) { P.toast(e.message, true); });
+      return;
+    }
+    var w = warnings();
+    $('pubTitle').textContent = w.length ? 'Antes de publicar' : 'Publicar invitación';
+    $('pubBody').innerHTML = w.length ? '<p>Revisa esto (puedes publicar igual y corregirlo después):</p><ul class="warns">' + w.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>Todo listo. Al publicar se activa el link para tus invitados' + (S.user.durationDays ? ' por ' + S.user.durationDays + ' días' : '') + '.</p>';
+    $('pubModal').hidden = false;
+  });
+  $('pubGo').addEventListener('click', doPublish); $('pubNo').addEventListener('click', function () { $('pubModal').hidden = true; });
+
+  /* ---------- Otros botones ---------- */
+  $('outBtn').addEventListener('click', function () { P.api('POST', '/api/auth/logout').then(function () { location.href = '/login'; }); });
+  $('pwBtn').addEventListener('click', function () { if (S.role === 'super') { P.toast('Eres superadministrador: cambia la contraseña en Vercel (ADMIN_PASSWORD).'); return; } $('pwErr').hidden = true; $('pwModal').hidden = false; });
+  $('pwCancel').addEventListener('click', function () { $('pwModal').hidden = true; });
+  $('pwSave').addEventListener('click', function () {
+    P.api('POST', '/api/auth/password', { old: $('pw0').value, next: $('pw1').value }).then(function () { $('pwModal').hidden = true; $('pw0').value = $('pw1').value = ''; P.toast('Contraseña actualizada'); })
+      .catch(function (e) { $('pwErr').textContent = e.message; $('pwErr').hidden = false; });
+  });
+  $('giftsBtn').addEventListener('click', function () { $('giftFrame').src = '/gifts-admin?c=' + encodeURIComponent(S.card.id); $('giftModal').hidden = false; });
+  $('giftClose').addEventListener('click', function () { $('giftModal').hidden = true; $('giftFrame').src = 'about:blank'; });
+  $('pvOpen').addEventListener('click', function () { $('pvModal').hidden = false; if (!frames[1]) regFrame($('pvFrame2')); });
+  $('pvClose').addEventListener('click', function () { $('pvModal').hidden = true; });
+
+  /* ---------- Arranque ---------- */
+  P.api('GET', '/api/my/card' + Q).then(function (r) {
+    S.card = r.card; S.data = r.card.data; S.catalog = r.catalog; S.role = r.role; S.user = r.user; S.views = r.views; S.blobReady = r.blobReady;
+    if (S.role === 'super') { $('adminBar').hidden = false; document.title = 'Editando: ' + S.data.groom + ' y ' + S.data.bride; }
+    if (!S.blobReady) { var n = document.createElement('p'); n.className = 'note bad'; n.style.margin = '12px 18px 0'; n.textContent = 'Subir fotos, música y videos todavía no está activado: falta conectar Vercel Blob en el proyecto (Storage → Create → Blob).'; document.querySelector('.wrap').before(n); }
+    if (S.card.purgedAt) { var m = document.createElement('p'); m.className = 'note bad'; m.style.margin = '12px 18px 0'; m.textContent = 'Esta invitación ya finalizó y sus archivos fueron borrados.'; document.querySelector('.wrap').before(m); }
+    bindFields(); renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); header();
+    regFrame($('pvFrame'));
+  }).catch(function (e) { P.toast(e.message, true); $('stChip').textContent = 'Error'; });
+})();
+</script>
+</body></html>
