@@ -8,6 +8,10 @@
     {
       "source": "/c/:slug",
       "destination": "/api/page?slug=:slug"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/router?p=:path*"
     }
   ],
   "functions": {
