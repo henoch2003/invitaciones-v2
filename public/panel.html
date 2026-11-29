@@ -166,7 +166,7 @@ details.sec > .in { padding: 4px 16px 16px; }
 </div></details>
 
 <details class="sec"><summary>7 · Confirmación de asistencia</summary><div class="in">
-  <div class="field"><label for="f_ur">Botón «Confirmar asistencia»</label><select id="f_ur" data-p="ui.rsvp"><option value="button">Mostrar</option><option value="off">No mostrar</option></select></div>
+  <div class="field"><label for="f_ur">Botón «Confirmar asistencia»</label><select id="f_ur" data-p="ui.rsvp"><option value="form">Formulario de confirmación</option><option value="direct">WhatsApp directo</option><option value="off">No mostrar</option></select></div>
   <div class="row" style="margin-top:12px">
     <div class="field"><label for="f_cc">País</label>
       <select id="f_cc" data-p="rsvp.cc"><option value="593">Ecuador (+593)</option><option value="51">Perú (+51)</option><option value="57">Colombia (+57)</option><option value="52">México (+52)</option><option value="1">EE. UU. / Canadá (+1)</option><option value="34">España (+34)</option><option value="54">Argentina (+54)</option><option value="56">Chile (+56)</option><option value="591">Bolivia (+591)</option><option value="58">Venezuela (+58)</option><option value="507">Panamá (+507)</option><option value="506">Costa Rica (+506)</option><option value="502">Guatemala (+502)</option></select></div>
@@ -223,6 +223,17 @@ details.sec > .in { padding: 4px 16px 16px; }
   <button class="btn sm" id="addExtra" type="button">+ Agregar bloque</button>
 </div></details>
 
+<details class="sec" id="secPages"><summary>9d · Estructura de la invitación (páginas)</summary><div class="in">
+  <p class="note">Cada página tiene su propio fondo. Cambia el orden, el fondo y los textos, o agrega páginas nuevas: itinerario, frase, encabezado y texto, etc.</p>
+  <div id="pgList"></div>
+  <div class="inline" style="margin-top:10px"><select id="pgNew"></select><button class="btn sm pri" id="pgAdd" type="button">+ Agregar página</button></div>
+</div></details>
+
+<details class="sec"><summary>9e · Reproductor de música</summary><div class="in">
+  <p class="note">Elige cómo se ve el reproductor dentro de tu invitación. «Solo botón» deja únicamente el botón flotante.</p>
+  <div id="plGal" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
+</div></details>
+
 <details class="sec"><summary>10 · Cómo se ve al compartir el link</summary><div class="in">
   <div class="field"><label for="f_st">Título</label><input id="f_st" type="text" data-p="share.title" maxlength="80" placeholder="Si lo dejas vacío se genera solo"></div>
   <div class="field"><label for="f_sd">Descripción</label><textarea id="f_sd" data-p="share.description" rows="3" maxlength="200" placeholder="Texto que verán tus invitados en WhatsApp"></textarea></div>
@@ -269,7 +280,7 @@ details.sec > .in { padding: 4px 16px 16px; }
     var first = function (t) { return (cat[t] || []).filter(function (x) { return !x.hidden; })[0] || null; };
     var music = null;
     if (d.musicId === 'custom' && d.musicUrl) music = { id: 'custom', name: d.musicName || 'Música', url: d.musicUrl }; else if (d.musicId) music = pick('music', d.musicId);
-    return { video: d.videoId ? pick('video', d.videoId) : null, bg: pick('background', d.bgId) || first('background'), palette: pick('palette', d.paletteId) || first('palette'), frame: pick('frame', S.data.photo.frame) || pick('frame', 'oval-gold'), music: music };
+    return { video: d.videoId ? pick('video', d.videoId) : null, bg: pick('background', d.bgId) || first('background'), palette: pick('palette', d.paletteId) || first('palette'), frame: pick('frame', S.data.photo.frame) || pick('frame', 'oval-gold'), music: music, pagebgs: (cat.pagebg || []).filter(function (x) { return !x.hidden; }).map(function (x) { return { id: x.id, url: x.url || '', css: x.css || '', ar: x.ar || 0, padTop: x.padTop, padBot: x.padBot, padX: x.padX, tone: x.tone, flip: !!x.flip, panel: !!x.panel, fit: x.fit || '' }; }) };
   }
 
   /* ---------- Vista previa ---------- */
@@ -454,7 +465,88 @@ details.sec > .in { padding: 4px 16px 16px; }
     var fl = S.meta.fonts.map(function (f) { return [f.id, f.name]; }); fillSel('f_fn', fl); fillSel('f_fh', fl);
     ['f_fn', 'f_fh'].forEach(function (i) { $(i).addEventListener('change', fontPrev); });
     document.querySelectorAll('.fontsel option').forEach(function (o) { o.style.fontFamily = fontCss(o.value); });
-    renderTpls(); renderCals(); renderExtras(); renderOg(); renderQr(); fontPrev();
+    renderTpls(); renderCals(); renderExtras(); renderOg(); renderQr(); fontPrev(); initPages();
+  }
+
+  /* ---------- Páginas y reproductor ---------- */
+  var PT = { hero: 'Portada', story: 'Frase o cuento', photo: 'Foto', invite: 'Invitación', thanks: 'Agradecimiento', people: 'Padres / padrinos', place: 'Lugar', dress: 'Código de vestimenta', gifts: 'Mesa de regalos', gallery: 'Galería', count: 'Fecha y cuenta regresiva', music: 'Música', rsvp: 'Confirmar asistencia', text: 'Encabezado y texto', closing: 'Despedida', itinerary: 'Itinerario' };
+  var ICN = { anillos: 'Anillos', brindis: 'Brindis', banquete: 'Banquete', torta: 'Torta', fiesta: 'Fiesta', iglesia: 'Iglesia', musica: 'Música', foto: 'Fotos', auto: 'Auto', cruz: 'Cruz', globo: 'Globo', regalo: 'Regalo', corazon: 'Corazón', vals: 'Vals' };
+  var LST = { tx: 'Normal', sc: 'Destacado', big: 'Grande', sm: 'Pequeño', dia: '◆ Separador' };
+  function opt(v, t, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+  function pgField(i, k, label, val, kind) {
+    var a = ' data-i="' + i + '" data-k="' + k + '"';
+    return '<div class="field"><label>' + label + '</label>' + (kind === 'area' ? '<textarea rows="4"' + a + ' maxlength="1200">' + esc(val || '') + '</textarea>' : '<input type="text"' + a + ' maxlength="120" value="' + esc(val || '') + '">') + '</div>';
+  }
+  function renderPages() {
+    var on = S.data.layout === 'pages', box = $('pgList'), pgs = S.data.pages;
+    $('secPages').hidden = !on; if (!on) return;
+    var bgs = (S.catalog.pagebg || []).filter(function (b) { return !b.hidden; });
+    box.innerHTML = pgs.map(function (pg, i) {
+      var h = '<div class="fgroup" data-pg="' + i + '"><div class="inline" style="justify-content:space-between;margin-bottom:6px"><b>' + (i + 1) + ' · ' + esc(PT[pg.type] || pg.type) + '</b><span><button class="btn sm" type="button" data-mv="-1">↑</button> <button class="btn sm" type="button" data-mv="1">↓</button> <button class="btn sm bad" type="button" data-rm>Quitar</button></span></div>';
+      h += '<div class="field"><label>Fondo de esta página</label><select data-i="' + i + '" data-k="bg">' + opt('', 'Sin fondo (color liso)', !pg.bg) + bgs.map(function (b) { return opt(b.id, b.name, pg.bg === b.id); }).join('') + '</select></div>';
+      var t = pg.type;
+      if (['hero', 'invite', 'thanks', 'place', 'dress', 'gifts', 'gallery', 'count', 'music', 'rsvp', 'text', 'closing', 'itinerary', 'people', 'story'].indexOf(t) >= 0 && t !== 'story') h += pgField(i, 'title', t === 'hero' ? 'Texto pequeño sobre el nombre' : t === 'itinerary' ? 'Título pequeño' : 'Título', pg.title);
+      if (['hero', 'invite', 'itinerary'].indexOf(t) >= 0) h += pgField(i, 'sub', t === 'itinerary' ? 'Título grande (ej. Del gran día)' : 'Texto adicional', pg.sub);
+      if (t === 'photo') h += pgField(i, 'caption', 'Texto bajo la foto', pg.caption);
+      if (['text', 'thanks', 'invite'].indexOf(t) >= 0) h += pgField(i, 'text', t === 'invite' ? 'Texto antes del título' : 'Texto (un párrafo por línea)', pg.text, 'area');
+      if (t === 'thanks') h += pgField(i, 'sign', 'Firma', pg.sign);
+      if (t === 'story') h += '<div class="lbl">Líneas</div>' + pg.lines.map(function (l, k) { return '<div class="inline" style="margin-bottom:4px"><select data-i="' + i + '" data-l="' + k + '" data-k="t">' + Object.keys(LST).map(function (x) { return opt(x, LST[x], l.t === x); }).join('') + '</select><input type="text" style="flex:1" data-i="' + i + '" data-l="' + k + '" data-k="text" maxlength="160" value="' + esc(l.text || '') + '"' + (l.t === 'dia' ? ' disabled' : '') + '><button class="btn sm bad" type="button" data-lrm="' + k + '">×</button></div>'; }).join('') + '<button class="btn sm" type="button" data-ladd>+ Línea</button>';
+      if (t === 'people') h += '<div class="field"><label>Grupo de personas</label><select data-i="' + i + '" data-k="group">' + S.data.families.map(function (f, k) { return opt(k, f.title || ('Grupo ' + (k + 1)), pg.group === k); }).join('') + '</select><small>Se edita en la sección «Familia».</small></div>';
+      if (t === 'place') h += '<div class="field"><label>Qué lugar muestra</label><select data-i="' + i + '" data-k="ref">' + opt('ceremony', 'Ceremonia / lugar principal', pg.ref !== 'reception') + opt('reception', 'Recepción', pg.ref === 'reception') + '</select></div>';
+      if (t === 'dress') h += pgField(i, 'l0', 'Ellas (ej. Vestido largo)', (pg.lines[0] || {}).text ? pg.lines[0].text.replace(/^[^:]*:\s*/, '') : '') + pgField(i, 'l1', 'Ellos (ej. Terno)', (pg.lines[1] || {}).text ? pg.lines[1].text.replace(/^[^:]*:\s*/, '') : '');
+      if (t === 'itinerary') h += '<div class="lbl">Momentos del día</div>' + pg.items.map(function (it, k) { return '<div class="inline" style="margin-bottom:4px;flex-wrap:wrap"><select data-i="' + i + '" data-it="' + k + '" data-k="icon">' + (S.meta.itiIcons || []).map(function (x) { return opt(x, ICN[x] || x, it.icon === x); }).join('') + '</select><input type="time" data-i="' + i + '" data-it="' + k + '" data-k="time" value="' + esc(it.time) + '"><input type="text" style="flex:1;min-width:120px" data-i="' + i + '" data-it="' + k + '" data-k="text" maxlength="50" value="' + esc(it.text) + '"><button class="btn sm bad" type="button" data-irm="' + k + '">×</button></div>'; }).join('') + '<button class="btn sm" type="button" data-iadd>+ Momento</button>';
+      if (t === 'hero') h += '<div class="lbl" style="margin-top:8px">Mostrar en la portada</div>' + [['count', 'Cuenta regresiva'], ['acts', 'Botones (ubicación, vestimenta, regalos, confirmar)'], ['photo', 'Mi foto'], ['player', 'Reproductor']].map(function (o) { return '<label class="switch"><input type="checkbox" data-i="' + i + '" data-o="' + o[0] + '"' + (pg.opts[o[0]] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('');
+      if (['count', 'place', 'closing'].indexOf(t) >= 0) h += '<label class="switch"><input type="checkbox" data-i="' + i + '" data-o="acts"' + (pg.opts.acts ? ' checked' : '') + '> Mostrar los botones en esta página</label>';
+      return h + '</div>';
+    }).join('');
+    bindPages();
+  }
+  function bindPages() {
+    var pgs = S.data.pages, box = $('pgList');
+    box.querySelectorAll('[data-k]').forEach(function (el) {
+      var ev = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(ev, function () {
+        var pg = pgs[+el.getAttribute('data-i')], k = el.getAttribute('data-k'), v = el.value;
+        if (el.hasAttribute('data-l')) { var l = pg.lines[+el.getAttribute('data-l')]; l[k] = v; if (k === 't' && ev === 'change') { renderPages(); } }
+        else if (el.hasAttribute('data-it')) pg.items[+el.getAttribute('data-it')][k] = v;
+        else if (k === 'l0' || k === 'l1') { var n = k === 'l0' ? 0 : 1; while (pg.lines.length < 2) pg.lines.push({ t: 'tx', text: '' }); pg.lines[n].text = (n ? 'Ellos: ' : 'Ellas: ') + v; }
+        else pg[k] = k === 'group' ? +v : v;
+        changed();
+      });
+    });
+    box.querySelectorAll('[data-o]').forEach(function (el) { el.addEventListener('change', function () { pgs[+el.getAttribute('data-i')].opts[el.getAttribute('data-o')] = el.checked; changed(); }); });
+    box.querySelectorAll('[data-pg]').forEach(function (g) {
+      var i = +g.getAttribute('data-pg');
+      g.querySelectorAll('[data-mv]').forEach(function (b) { b.addEventListener('click', function () { var j = i + +b.getAttribute('data-mv'); if (j < 0 || j >= pgs.length) return; var t = pgs[i]; pgs[i] = pgs[j]; pgs[j] = t; renderPages(); changed(); }); });
+      g.querySelector('[data-rm]').addEventListener('click', function () { if (confirm('¿Quitar esta página?')) { pgs.splice(i, 1); renderPages(); changed(); } });
+      var la = g.querySelector('[data-ladd]'); if (la) la.addEventListener('click', function () { pgs[i].lines.push({ t: 'tx', text: '' }); renderPages(); changed(); });
+      g.querySelectorAll('[data-lrm]').forEach(function (b) { b.addEventListener('click', function () { pgs[i].lines.splice(+b.getAttribute('data-lrm'), 1); renderPages(); changed(); }); });
+      var ia = g.querySelector('[data-iadd]'); if (ia) ia.addEventListener('click', function () { if (pgs[i].items.length >= 10) return; pgs[i].items.push({ time: '', text: 'Nuevo momento', icon: 'corazon' }); renderPages(); changed(); });
+      g.querySelectorAll('[data-irm]').forEach(function (b) { b.addEventListener('click', function () { pgs[i].items.splice(+b.getAttribute('data-irm'), 1); renderPages(); changed(); }); });
+    });
+  }
+  function initPages() {
+    $('pgNew').innerHTML = Object.keys(PT).filter(function (t) { return t !== 'hero'; }).map(function (t) { return opt(t, PT[t]); }).join('');
+    renderPages(); renderPlayers();
+  }
+  $('pgAdd').addEventListener('click', function () {
+    if (S.data.pages.length >= 24) { P.toast('Máximo 24 páginas', true); return; }
+    var t = $('pgNew').value, bgs = (S.catalog.pagebg || []).filter(function (b) { return !b.hidden && b.url; }), ref = S.data.pages.filter(function (x) { return x.type !== 'hero' && x.bg; }).pop();
+    var pg = { id: 'p' + Date.now().toString(36), type: t, bg: ref ? ref.bg : (bgs[0] ? bgs[0].id : ''), title: '', sub: '', text: '', sign: '', caption: '', ref: 'ceremony', group: 0, flip: false, lines: [], items: [], opts: { count: false, acts: false, photo: false, player: false } };
+    if (t === 'itinerary') { pg.title = 'Itinerario'; pg.sub = 'Del gran día'; pg.items = [{ time: '17:00', text: 'Ceremonia', icon: 'anillos' }, { time: '18:00', text: 'Brindis', icon: 'brindis' }, { time: '19:30', text: 'Banquete', icon: 'banquete' }, { time: '21:00', text: 'Corte de torta', icon: 'torta' }, { time: '21:30', text: '¡Fiesta!', icon: 'fiesta' }]; }
+    if (t === 'story') pg.lines = [{ t: 'tx', text: 'Escribe aquí' }, { t: 'sc', text: 'tu frase' }];
+    if (t === 'text') { pg.title = 'Mi lema'; pg.text = 'Escribe aquí tu mensaje.'; }
+    S.data.pages.push(pg); renderPages(); changed();
+    var g = $('pgList').lastElementChild; if (g) g.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  var PLN = { fab: ['Solo botón', 'Un botón flotante'], card: ['Tarjeta', 'Clásico con barra'], mini: ['Mini', 'Barra delgada'], disco: ['Disco', 'Vinilo que gira'], cristal: ['Cristal', 'Transparente'], neon: ['Neón', 'Brillante oscuro'] };
+  function renderPlayers() {
+    var cur = S.data.design.player || 'fab', pal = S.theme && S.theme.palette || {};
+    $('plGal').innerHTML = (S.meta.players || []).map(function (id) {
+      var shape = { fab: 'width:30px;height:30px;border-radius:50%;background:var(--sage-d,#50614a)', card: 'width:100%;height:34px;border-radius:12px;background:#2f5d45;box-shadow:inset 0 0 0 2px #e6cf8a', mini: 'width:100%;height:18px;border-radius:99px;background:#2f5d45;box-shadow:inset 0 0 0 2px #e6cf8a', disco: 'width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#e6cf8a 0 12%,#111 14% 20%,#333 22%);box-shadow:inset 0 0 0 3px #b08a1f', cristal: 'width:100%;height:30px;border-radius:12px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1.5px #fff,0 2px 6px #0003', neon: 'width:100%;height:30px;border-radius:8px;background:#060818;box-shadow:0 0 0 1.5px #39ff14,0 0 8px #39ff14' }[id];
+      return '<button type="button" class="opt' + (cur === id ? ' on' : '') + '" data-id="' + id + '" style="padding:10px"><div style="height:44px;display:grid;place-items:center;background:#e9e7df;border-radius:8px;padding:0 8px"><i style="display:block;' + shape + '"></i></div><span class="n">' + PLN[id][0] + '</span><small style="display:block;color:var(--mut)">' + PLN[id][1] + '</small></button>';
+    }).join('');
+    $('plGal').querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { S.data.design.player = b.getAttribute('data-id'); renderPlayers(); changed(); }); });
   }
   function renderTpls() {
     var list = (S.catalog.template || []).filter(function (t) { return !t.hidden; });
@@ -467,7 +559,7 @@ details.sec > .in { padding: 4px 16px 16px; }
       if (!confirm(all ? 'Se reemplazarán el diseño y los textos de tu invitación por los de la plantilla (tus fotos se conservan). ¿Continuar?' : 'Se cambiará solo el diseño (colores, fondo, letras, calendario). Tus textos se conservan. ¿Continuar?')) return;
       save().then(function () { return P.api('POST', '/api/my/template' + Q, { id: b.getAttribute('data-t'), mode: all ? 'all' : 'design' }); }).then(function (r) {
         S.card = r.card; S.data = r.card.data; dirty = false; document.querySelectorAll('[data-p]').forEach(function (el) { var v = get(el.getAttribute('data-p')); if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v; });
-        renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); renderTpls(); renderCals(); renderExtras(); renderOg(); renderQr(); fontPrev(); recToggle(); header(); push(); P.toast('Plantilla aplicada');
+        renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); renderTpls(); renderCals(); renderExtras(); renderOg(); renderQr(); fontPrev(); initPages(); recToggle(); header(); push(); P.toast('Plantilla aplicada');
       }).catch(function (e) { P.toast(e.message, true); });
     }); });
   }

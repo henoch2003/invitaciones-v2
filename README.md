@@ -47,3 +47,19 @@ Todos entran por `/login`.
 
 ## Vercel
 En la carpeta `api/` deben existir **solo** `page.js` y `router.js` (límite de 12 funciones del plan Hobby). Variables: `ADMIN_PASSWORD`, `ADMIN_USER`, `SESSION_SECRET`, Upstash (KV_*), `BLOB_READ_WRITE_TOKEN`, `CRON_SECRET`, opcional `HOME_CARD`.
+
+---
+
+## Novedades: estructura por páginas
+
+- **Plantillas con estructura propia**: cada plantilla (XV Esmeralda, XV Real, Bautizo, Pedida azul y oro, Cumple tropical, Cumple neón) usa su propio orden de páginas y sus propios fondos. El cliente solo cambia datos, fotos o música.
+- **Editor de páginas** (panel → «Estructura de la invitación»): cambiar fondo de cada página, reordenar, quitar, y agregar páginas (frase, encabezado y texto, **itinerario**, galería, etc.). No se agrega ninguna página de confirmación a menos que la pidas.
+- **Itinerario**: íconos de línea, línea vertical con puntos, hora y texto.
+- **Reproductor de música**: galería de 6 diseños (solo botón, tarjeta, mini, disco, cristal, neón).
+- **Confirmación**: formulario, WhatsApp directo o no mostrar.
+- **Superadmin → «Fondos de página»**: sube imágenes de fondo con su proporción, espacios libres arriba/abajo/lados, tono claro/oscuro y espejado.
+- Los botones repetidos al final de la tarjeta clásica se eliminaron.
+
+## Subir a GitHub
+
+Ahora el proyecto tiene más de 100 archivos: sube en dos tandas (1: `api`, `lib`, archivos de la raíz; 2: `public`). `api/` debe contener solo `page.js` y `router.js`.

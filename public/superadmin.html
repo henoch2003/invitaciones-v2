@@ -46,6 +46,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     <button data-t="frame">Marcos</button>
     <button data-t="music">Música</button>
     <button data-t="template">Plantillas</button>
+    <button data-t="pagebg">Fondos de página</button>
     <button data-t="swatch">Colores de ropa</button>
     <button data-t="ogimage">Imágenes al compartir</button>
   </div>
@@ -59,7 +60,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
 (function () {
   var $ = P.$, esc = P.esc;
   var S = { tab: 'clients', clients: [], cat: null, blobReady: true, home: '' };
-  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', swatch: 'Colores de ropa (código de vestimenta)', ogimage: 'Imágenes para compartir el link' };
+  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', pagebg: 'Fondos de página (estructura por páginas)', swatch: 'Colores de ropa (código de vestimenta)', ogimage: 'Imágenes para compartir el link' };
   var ST = { draft: ['Borrador', 'warn'], published: ['Publicada', 'ok'], expired: ['Vencida', 'bad'], purged: ['Archivos borrados', 'bad'] };
 
   function modal(html) { $('modIn').innerHTML = html; $('mod').hidden = false; }
@@ -205,7 +206,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
       var id = b.dataset.id, it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
       if (b.dataset.a === 'hide') run(b, function () { return P.api('PUT', '/api/sa/catalog/' + id, { hidden: !it.hidden }).then(loadCat).then(render); });
       if (b.dataset.a === 'del') { if (!confirm('¿Borrar "' + it.name + '"? Las tarjetas que lo usan pasarán a la primera opción disponible.')) return; run(b, function () { return P.api('DELETE', '/api/sa/catalog/' + id).then(loadCat).then(render).then(function () { P.toast('Borrado'); }); }); }
-      if (b.dataset.a === 'tune') (t === 'template' ? editTpl(it) : tuneBg(it));
+      if (b.dataset.a === 'tune') (t === 'template' ? editTpl(it) : t === 'pagebg' ? tunePg(it) : tuneBg(it));
     };
   }
   var HELP = {
@@ -215,6 +216,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     frame: 'PNG con fondo transparente (el centro vacío) que se coloca sobre la foto de los novios. Además de los marcos incluidos, puedes subir los tuyos.',
     music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.',
     template: 'Diseños listos que los clientes eligen y luego modifican. Para crear una nueva: deja una tarjeta de cliente como quieras (sin datos personales) y guárdala aquí como plantilla. Se copian colores, fondo, letras, textos y ajustes; no sus fotos ni archivos.',
+    pagebg: 'Imagen de fondo para UNA página de la invitación (portada, frase, invitación, etc.). Se estira a todo el ancho; indica cuánto espacio libre dejar arriba/abajo/lados para que el texto no tape los adornos y si el fondo es oscuro o claro.',
     swatch: 'Colores con nombre que los clientes eligen para decir qué ropa usar (verde salvia, terracota…). También pueden crear uno propio.',
     ogimage: 'Imágenes (1200×630 px, horizontales) que acompañan al link cuando se comparte por WhatsApp. Los clientes eligen una o suben la suya.'
   };
@@ -225,11 +227,12 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
     else if (t === 'frame') h += it.url ? '<div class="th sq" style="background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th sq" style="font-size:1rem">Marco en código</div>';
     else if (t === 'palette') h += '<div class="dots">' + [it.dark, it.mid, it.gold, it.ink].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</div>';
     else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : '🖼') + '</div><small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
+    else if (t === 'pagebg') h += it.url ? '<div class="th" style="aspect-ratio:1/' + (it.ar || 1.5) + ';max-height:220px;background-size:100% 100%;background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th" style="min-height:60px;background:' + esc(it.css || '#eee') + '"></div>';
     else if (t === 'swatch') h += '<div class="th sq" style="background:' + esc(it.hex) + ';min-height:54px"></div>';
     else if (t === 'ogimage') h += '<div class="th" style="aspect-ratio:1200/630;background-image:url(' + esc(it.url) + ')"></div>';
     else if (t === 'music') h += '<audio controls preload="none" src="' + esc(it.url) + '"></audio>';
     h += '<b>' + esc(it.name) + '</b>';
-    h += '<div class="acts">' + ((t === 'background' || t === 'template') && !it.builtin ? '<button class="btn sm" data-a="tune" data-id="' + it.id + '">Ajustar</button>' : '') +
+    h += '<div class="acts">' + ((t === 'background' || t === 'template' || t === 'pagebg') && !it.builtin ? '<button class="btn sm" data-a="tune" data-id="' + it.id + '">Ajustar</button>' : '') +
       '<button class="btn sm" data-a="hide" data-id="' + it.id + '">' + (it.hidden ? 'Mostrar' : 'Ocultar') + '</button>' +
       (it.builtin ? '' : '<button class="btn sm bad" data-a="del" data-id="' + it.id + '">Borrar</button>') + '</div>';
     if (it.builtin) h += '<small style="color:var(--mut)">Incluido</small>';
@@ -261,8 +264,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
   }
 
   function addItem(t) {
-    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', swatch: 'Agregar color de ropa', ogimage: 'Agregar imagen para compartir' }[t];
-    var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
+    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', swatch: 'Agregar color de ropa', pagebg: 'Agregar fondo de página', ogimage: 'Agregar imagen para compartir' }[t];
+    var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', pagebg: 'Jardín · portada', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
     if (t === 'swatch') f += '<div class="field"><label>Color</label><input type="color" id="aH" value="#8f9f83"></div>';
     else if (t === 'template') {
       f += '<div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div>' +
@@ -273,13 +276,14 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
       f += '<div class="row">' + [['dark', 'Oscuro', '#50614a'], ['mid', 'Medio', '#7a8c6e'], ['gold', 'Dorado', '#a47c2c'], ['ink', 'Texto', '#4b4a3b']].map(function (c) { return '<div class="field"><label>' + c[1] + '</label><input type="color" id="c_' + c[0] + '" value="' + c[2] + '"></div>'; }).join('') + '</div>' +
         '<div class="note" style="margin-bottom:8px">Se verá así en los botones y títulos: <b id="pvT" style="font-family:Cormorant Garamond,serif;font-size:1.3rem">Carlos y Alva</b></div>';
     } else {
-      var acc = { video: 'video/mp4,video/webm', background: 'image/*', frame: 'image/png', music: 'audio/*', ogimage: 'image/*' }[t];
+      var acc = { video: 'video/mp4,video/webm', background: 'image/*', pagebg: 'image/*', frame: 'image/png', music: 'audio/*', ogimage: 'image/*' }[t];
       f += '<div class="field"><label for="aF">Archivo</label><input type="file" id="aF" accept="' + acc + '"><small id="aFh"></small></div>';
       if (t === 'background') f += '<div class="row"><div class="field"><label>Color del centro</label><input type="color" id="aPaper" value="#fef8f1"><small>Se calcula solo; cámbialo si no combina.</small></div></div>' +
         '<div class="field"><label>Parte de arriba usada: <b id="aTv">36</b>%</label><input type="range" id="aT" min="15" max="55" value="36"></div>' +
         '<div class="field"><label>Parte de abajo usada: <b id="aBv">35</b>%</label><input type="range" id="aB" min="15" max="55" value="35"></div>' +
         '<div class="field"><label>Espacio libre arriba del texto: <b id="aPtv">66</b></label><input type="range" id="aPt" min="30" max="120" value="66"><small>Súbelo si el fondo tiene adornos arriba que tapan los nombres.</small></div>' +
         '<div class="field"><label>Espacio libre abajo del texto: <b id="aPbv">84</b></label><input type="range" id="aPb" min="30" max="120" value="84"></div>';
+      if (t === 'pagebg') f += PGF({});
       if (t === 'frame') f += '<div class="field"><label>Margen interior: <b id="aIv">10</b>%</label><input type="range" id="aI" min="0" max="30" value="10"><small>Cuánto se mete la foto para quedar dentro del marco.</small></div>';
     }
     f += '<div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="aX">Cancelar</button><button class="btn pri" id="aOk">Guardar</button></div><div id="aSt" style="margin-top:8px;font-size:.88rem;color:var(--mut)"></div>';
@@ -296,6 +300,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
         P.resizeImage(file, 1600, 0.82).then(function (r) { bgInfo = r; $('aPaper').value = samplePaper(r.canvas); $('aFh').textContent = r.w + '×' + r.h + ' px'; }).catch(function (e) { P.toast(e.message, true); });
       };
     }
+    if (t === 'pagebg') pgBind('a');
     if (t === 'frame') $('aI').oninput = function () { $('aIv').textContent = $('aI').value; };
     $('aOk').onclick = function () {
       run($('aOk'), function () {
@@ -316,6 +321,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
           p = P.upload(file, 'video', 'catalog/video').then(function (u) { body.url = u; st('Creando portada…'); return videoPoster(file).then(function (b) { return P.upload(new File([b], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'poster', 'catalog/poster'); }).then(function (pu) { body.poster = pu; }, function () { /* sin portada */ }); });
         } else if (t === 'background') {
           p = (bgInfo ? Promise.resolve(bgInfo) : P.resizeImage(file, 1600, 0.82)).then(function (r) { body.ar = r.h / r.w; body.paper = $('aPaper').value; body.topPct = +$('aT').value; body.botPct = +$('aB').value; body.padTop = +$('aPt').value; body.padBot = +$('aPb').value; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'bg', 'catalog/bg'); }).then(function (u) { body.url = u; });
+        } else if (t === 'pagebg') {
+          p = P.resizeImage(file, 1400, 0.85).then(function (r) { Object.assign(body, pgRead('a')); body.ar = r.h / r.w; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'pg', 'catalog/pg'); }).then(function (u) { body.url = u; });
         } else if (t === 'frame') {
           p = P.resizeImage(file, 1200, 0.92, true).then(function (r) { body.inset = +$('aI').value; return P.upload(new File([r.blob], P.slug(name) + '.png', { type: 'image/png' }), 'frame', 'catalog/frame'); }).then(function (u) { body.url = u; });
         } else if (t === 'ogimage') {
@@ -333,6 +340,20 @@ main { max-width: 1120px; margin: 0 auto; padding: 18px; }
       '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
     $('tX').onclick = closeModal;
     $('tOk').onclick = function () { run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { name: $('tN').value, desc: $('tD').value, kind: $('tK').value }).then(function () { closeModal(); return loadCat().then(render); }); }); };
+  }
+  function PGF(it) {
+    var v = function (k, d) { return it[k] != null ? it[k] : d; };
+    var sl = function (id, lab, k, d, mn, mx) { return '<div class="field"><label>' + lab + ': <b id="' + id + 'v">' + v(k, d) + '</b>%</label><input type="range" id="' + id + '" min="' + mn + '" max="' + mx + '" step="0.5" value="' + v(k, d) + '"></div>'; };
+    return sl('aPt', 'Espacio libre arriba', 'padTop', 20, 0, 45) + sl('aPb', 'Espacio libre abajo', 'padBot', 20, 0, 45) + sl('aPx', 'Margen a los lados', 'padX', 12, 0, 35) +
+      '<div class="field"><label>Tono del fondo</label><select id="aTone"><option value="dark"' + (it.tone === 'dark' ? ' selected' : '') + '>Oscuro (texto claro)</option><option value="light"' + (it.tone !== 'dark' ? ' selected' : '') + '>Claro (texto oscuro)</option></select></div>' +
+      '<label class="switch"><input type="checkbox" id="aFlip"' + (it.flip ? ' checked' : '') + '> Espejar horizontalmente</label>';
+  }
+  function pgBind(pre) { ['Pt', 'Pb', 'Px'].forEach(function (k) { var e = $('a' + k); if (e) e.oninput = function () { $('a' + k + 'v').textContent = e.value; }; }); }
+  function pgRead() { return { padTop: +$('aPt').value, padBot: +$('aPb').value, padX: +$('aPx').value, tone: $('aTone').value, flip: $('aFlip').checked }; }
+  function tunePg(it) {
+    modal('<h2>Ajustar fondo de página</h2><div class="inline" style="align-items:flex-start"><div class="prev" style="background-size:100% 100%;aspect-ratio:1/' + (it.ar || 1.5) + ';background-image:url(' + esc(it.url) + ')"></div><div style="flex:1;min-width:200px"><div class="field"><label for="tN">Nombre</label><input type="text" id="tN" value="' + esc(it.name) + '"></div>' + PGF(it) + '</div></div><div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
+    pgBind(); $('tX').onclick = closeModal;
+    $('tOk').onclick = function () { run($('tOk'), function () { var b = pgRead(); b.name = $('tN').value; return P.api('PUT', '/api/sa/catalog/' + it.id, b).then(function () { closeModal(); return loadCat().then(render); }); }); };
   }
   function tuneBg(it) {
     var pre = function () { return 'background:' + esc(it.paper) + ' url(' + esc(it.url) + ')'; };
