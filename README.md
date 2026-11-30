@@ -63,3 +63,7 @@ En la carpeta `api/` deben existir **solo** `page.js` y `router.js` (límite de 
 ## Subir a GitHub
 
 Ahora el proyecto tiene más de 100 archivos: sube en dos tandas (1: `api`, `lib`, archivos de la raíz; 2: `public`). `api/` debe contener solo `page.js` y `router.js`.
+
+## Plantillas bloqueadas
+
+Al usar una plantilla por páginas, la tarjeta queda **bloqueada**: el servidor conserva el fondo, el orden, el tipo de cada página, la paleta, las letras, el reproductor y el calendario de la plantilla. El cliente solo cambia sus datos, fotos y música, y puede **agregar módulos nuevos** (fotos, itinerario, texto…) que sí puede mover o quitar. Para cambiar de diseño debe elegir otra plantilla.

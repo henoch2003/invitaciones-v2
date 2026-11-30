@@ -482,8 +482,8 @@ details.sec > .in { padding: 4px 16px 16px; }
     $('secPages').hidden = !on; if (!on) return;
     var bgs = (S.catalog.pagebg || []).filter(function (b) { return !b.hidden; });
     box.innerHTML = pgs.map(function (pg, i) {
-      var h = '<div class="fgroup" data-pg="' + i + '"><div class="inline" style="justify-content:space-between;margin-bottom:6px"><b>' + (i + 1) + ' · ' + esc(PT[pg.type] || pg.type) + '</b><span><button class="btn sm" type="button" data-mv="-1">↑</button> <button class="btn sm" type="button" data-mv="1">↓</button> <button class="btn sm bad" type="button" data-rm>Quitar</button></span></div>';
-      h += '<div class="field"><label>Fondo de esta página</label><select data-i="' + i + '" data-k="bg">' + opt('', 'Sin fondo (color liso)', !pg.bg) + bgs.map(function (b) { return opt(b.id, b.name, pg.bg === b.id); }).join('') + '</select></div>';
+      var lk = S.data.locked && pg.lock; var h = '<div class="fgroup" data-pg="' + i + '"><div class="inline" style="justify-content:space-between;margin-bottom:6px"><b>' + (i + 1) + ' · ' + esc(PT[pg.type] || pg.type) + (lk ? ' 🔒' : '') + '</b>' + (lk ? '' : '<span><button class="btn sm" type="button" data-mv="-1">↑</button> <button class="btn sm" type="button" data-mv="1">↓</button> <button class="btn sm bad" type="button" data-rm>Quitar</button></span>') + '</div>';
+      if (!lk) h += '<div class="field"><label>Fondo de esta página</label><select data-i="' + i + '" data-k="bg">' + opt('', 'Sin fondo (color liso)', !pg.bg) + bgs.map(function (b) { return opt(b.id, b.name, pg.bg === b.id); }).join('') + '</select></div>';
       var t = pg.type;
       if (['hero', 'invite', 'thanks', 'place', 'dress', 'gifts', 'gallery', 'count', 'music', 'rsvp', 'text', 'closing', 'itinerary', 'people', 'story'].indexOf(t) >= 0 && t !== 'story') h += pgField(i, 'title', t === 'hero' ? 'Texto pequeño sobre el nombre' : t === 'itinerary' ? 'Título pequeño' : 'Título', pg.title);
       if (['hero', 'invite', 'itinerary'].indexOf(t) >= 0) h += pgField(i, 'sub', t === 'itinerary' ? 'Título grande (ej. Del gran día)' : 'Texto adicional', pg.sub);
@@ -517,8 +517,8 @@ details.sec > .in { padding: 4px 16px 16px; }
     box.querySelectorAll('[data-o]').forEach(function (el) { el.addEventListener('change', function () { pgs[+el.getAttribute('data-i')].opts[el.getAttribute('data-o')] = el.checked; changed(); }); });
     box.querySelectorAll('[data-pg]').forEach(function (g) {
       var i = +g.getAttribute('data-pg');
-      g.querySelectorAll('[data-mv]').forEach(function (b) { b.addEventListener('click', function () { var j = i + +b.getAttribute('data-mv'); if (j < 0 || j >= pgs.length) return; var t = pgs[i]; pgs[i] = pgs[j]; pgs[j] = t; renderPages(); changed(); }); });
-      g.querySelector('[data-rm]').addEventListener('click', function () { if (confirm('¿Quitar esta página?')) { pgs.splice(i, 1); renderPages(); changed(); } });
+      g.querySelectorAll('[data-mv]').forEach(function (b) { b.addEventListener('click', function () { var j = i + +b.getAttribute('data-mv'); if (j < 0 || j >= pgs.length || (S.data.locked && pgs[j].lock)) return; var t = pgs[i]; pgs[i] = pgs[j]; pgs[j] = t; renderPages(); changed(); }); });
+      var rmb = g.querySelector('[data-rm]'); if (rmb) rmb.addEventListener('click', function () { if (confirm('¿Quitar esta página?')) { pgs.splice(i, 1); renderPages(); changed(); } });
       var la = g.querySelector('[data-ladd]'); if (la) la.addEventListener('click', function () { pgs[i].lines.push({ t: 'tx', text: '' }); renderPages(); changed(); });
       g.querySelectorAll('[data-lrm]').forEach(function (b) { b.addEventListener('click', function () { pgs[i].lines.splice(+b.getAttribute('data-lrm'), 1); renderPages(); changed(); }); });
       var ia = g.querySelector('[data-iadd]'); if (ia) ia.addEventListener('click', function () { if (pgs[i].items.length >= 10) return; pgs[i].items.push({ time: '', text: 'Nuevo momento', icon: 'corazon' }); renderPages(); changed(); });
@@ -527,7 +527,14 @@ details.sec > .in { padding: 4px 16px 16px; }
   }
   function initPages() {
     $('pgNew').innerHTML = Object.keys(PT).filter(function (t) { return t !== 'hero'; }).map(function (t) { return opt(t, PT[t]); }).join('');
-    renderPages(); renderPlayers();
+    renderPages(); renderPlayers(); applyLock();
+  }
+  function applyLock() {
+    var lk = !!S.data.locked;
+    ['optVideo', 'optBg', 'optPal'].forEach(function (id) { var e = $(id); if (e) { e.hidden = lk; if (e.previousElementSibling) e.previousElementSibling.hidden = lk; } });
+    document.querySelectorAll('details.sec > summary').forEach(function (sm) { if (/^9[bce]/.test(sm.textContent)) sm.parentNode.hidden = lk; });
+    var n = $('lockNote'); if (!n) { n = document.createElement('div'); n.id = 'lockNote'; n.className = 'note'; n.style.cssText = 'margin:8px 0;padding:10px;border-radius:10px;background:#eef6ea'; var sec = $('secPages'); sec.parentNode.insertBefore(n, sec); }
+    n.hidden = !lk; n.innerHTML = '🔒 <b>Plantilla bloqueada:</b> el diseño y la estructura quedan tal cual la plantilla. Puedes cambiar tus datos, fotos y música, y agregar módulos nuevos (fotos, itinerario, texto…).';
   }
   $('pgAdd').addEventListener('click', function () {
     if (S.data.pages.length >= 24) { P.toast('Máximo 24 páginas', true); return; }
