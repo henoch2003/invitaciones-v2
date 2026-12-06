@@ -6,11 +6,7 @@
       "destination": "/api/page"
     },
     {
-      "source": "/p/:slug/carta",
-      "destination": "/api/page?slug=:slug&view=carta"
-    },
-    {
-      "source": "/p/:slug",
+      "source": "/c/:slug",
       "destination": "/api/page?slug=:slug"
     },
     {
@@ -20,9 +16,6 @@
   ],
   "functions": {
     "api/page.js": {
-      "includeFiles": "lib/templates/**"
-    },
-    "api/router.js": {
       "includeFiles": "lib/templates/**"
     }
   },

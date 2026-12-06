@@ -3,187 +3,384 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Superadministrador · Perfiles</title>
+<title>Superadministrador · Invitaciones de boda</title>
 <link rel="stylesheet" href="/assets/panel.css">
 <style>
-main { max-width: 1180px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)); }
-.pw { font: 600 1.2rem ui-monospace, monospace; padding: 10px 12px; background: #f3f6fa; border: 1px dashed var(--pri2); border-radius: 10px; letter-spacing: .05em; user-select: all; word-break: break-all; }
-.sub { color: var(--mut); font-size: .85rem; }
-.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-.fl { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; flex: 1 1 auto; }
-.fl::-webkit-scrollbar { display: none; }
-.fl button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.fl button[aria-pressed="true"] { background: var(--pri); color: #fff; border-color: var(--pri); }
-.fl button small { opacity: .7; margin-left: 4px; font-weight: 500; }
-.tools input[type=search] { flex: 1 1 220px; min-width: 0; max-width: 340px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 16px; }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-.cl { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.cl.off { opacity: .6; }
-.cl h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
-.cl .top2 { display: flex; gap: 8px 10px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
-.cl .top2 > div:first-child { flex: 1 1 160px; }
-.cl .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.cl dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: .88rem; }
-.cl dt { color: var(--mut); } .cl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.cl .acts { margin: 0; }
-.cl .acts .btn { flex: 1 1 auto; }
-.cl details > summary { list-style: none; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; font-size: .88rem; }
-.cl details > summary::-webkit-details-marker { display: none; }
-.cl details[open] > summary { background: #eef3f8; }
-.cl details .acts { margin-top: 8px; }
-.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; min-height: 56px; }
-.opt:has(input:checked) { border-color: var(--pri2); background: #f0f9fa; }
-.opt input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--pri); flex: none; }
-.opt b { display: block; } .opt small { color: var(--mut); }
-.empty { padding: 30px 12px; text-align: center; color: var(--mut); }
+header.top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 18px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+header.top h1 { font-size: 1.5rem; margin-right: auto; }
+main { max-width: 1120px; margin: 0 auto; padding: 18px; }
+.tabsb { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.tabsb button { min-height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-weight: 500; }
+.tabsb button.on { background: var(--pri); color: #fff; border-color: var(--pri); }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+.box h2 { font-size: 1.3rem; margin-bottom: 10px; }
+.tw { overflow-x: auto; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.it { border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: #fff; font-size: .84rem; }
+.it.off { opacity: .5; }
+.it .th { aspect-ratio: 9/16; border-radius: 8px; background: #e8eadf center / cover no-repeat; margin-bottom: 6px; display: grid; place-items: center; font-size: 1.8rem; color: var(--mut); overflow: hidden; }
+.it .th video { width: 100%; height: 100%; object-fit: cover; }
+.it .th.sq { aspect-ratio: 1; background-size: contain; }
+.it b { display: block; overflow-wrap: anywhere; margin-bottom: 4px; }
+.it .dots { display: flex; gap: 3px; margin: 4px 0 6px; }
+.it .dots i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
+.it audio { width: 100%; height: 34px; margin-bottom: 6px; }
+.pw { font: 600 1.2rem ui-monospace, monospace; padding: 10px 12px; background: #f6f8f1; border: 1px dashed var(--pri2); border-radius: 10px; letter-spacing: .05em; user-select: all; }
+.sl { display: grid; grid-template-columns: 1fr 60px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.prev { width: 120px; aspect-ratio: 9/16; border: 1px solid var(--line); border-radius: 10px; background: #eee center/cover no-repeat; position: relative; overflow: hidden; }
 </style></head>
 <body>
 <header class="top">
   <h1>Superadministrador</h1>
-  <span class="grow"></span>
-  <div class="hacts">
-    <button class="btn pri sm" id="bNew" type="button">+ Crear cliente</button>
-    <button class="btn sm" id="bClean" type="button" title="Borra los archivos de los perfiles vencidos">Limpiar vencidos</button>
-    <button class="btn sm" id="bOut" type="button">Salir</button>
-  </div>
+  <button class="btn sm" id="bClean" title="Borra los archivos de las tarjetas vencidas">Limpiar vencidas</button>
+  <button class="btn sm" id="bOut">Salir</button>
 </header>
 <main>
-  <div id="blobWarn" class="note bad" hidden style="margin-bottom:14px"><b>Falta conectar Vercel Blob.</b> Sin él nadie puede subir fotos ni PDF. En Vercel: Storage → Create → Blob (tipo <b>Public</b>) → conéctalo al proyecto y vuelve a desplegar.</div>
-  <div class="tools"><div class="fl" id="fl" role="group" aria-label="Filtrar por tipo de perfil"></div><input type="search" id="q" placeholder="Buscar cliente o link…" aria-label="Buscar"></div>
-  <div class="grid" id="rows"><p class="empty">Cargando…</p></div>
+  <div id="blobWarn" class="note bad" hidden style="margin-bottom:14px"><b>Falta conectar Vercel Blob.</b> Sin él nadie puede subir fotos, videos ni música. En Vercel: Storage → Create → Blob (tipo <b>Public</b>) → conéctalo al proyecto y vuelve a desplegar.</div>
+  <div class="tabsb" role="tablist">
+    <button class="on" data-t="clients">Clientes</button>
+    <button data-t="video">Videos de entrada</button>
+    <button data-t="background">Fondos</button>
+    <button data-t="palette">Paletas</button>
+    <button data-t="frame">Marcos</button>
+    <button data-t="music">Música</button>
+    <button data-t="template">Plantillas</button>
+    <button data-t="pagebg">Fondos de página</button>
+    <button data-t="swatch">Colores de ropa</button>
+    <button data-t="ogimage">Imágenes al compartir</button>
+  </div>
+  <section id="view"></section>
 </main>
 
-
-<div class="modal" id="mNew" hidden><div><h2>Crear cliente</h2>
-  <div class="field"><label>Tipo de perfil</label><div id="nKinds"></div></div>
-  <div class="field"><label for="nName">Nombre del cliente</label><input id="nName" type="text" maxlength="80"></div>
-  <div class="row"><div class="field"><label for="nUser">Usuario</label><input id="nUser" type="text" maxlength="60" autocapitalize="none" spellcheck="false"></div>
-    <div class="field"><label for="nPass">Contraseña</label><input id="nPass" type="text" maxlength="60" placeholder="Vacío = automática"></div></div>
-  <div class="field"><label for="nSlug">Link del perfil</label><input id="nSlug" type="text" maxlength="40" placeholder="nombre-apellido"><small id="nSlugHint">Quedará como /p/…</small></div>
-  <div class="row"><div class="field"><label for="nTpl">Plantilla</label><select id="nTpl"></select></div>
-    <div class="field"><label for="nDays">Vigencia (días)</label><input id="nDays" type="number" min="0" max="3650" value="365"><small>0 = sin vencimiento. Empieza al publicar.</small></div></div>
-  <div class="field"><label class="switch"><input type="checkbox" id="nCatalog"> Habilitar el botón Carta (restaurantes y tiendas)</label><small>Le activa el administrador de carta y el carrito de pedidos por WhatsApp.</small></div>
-  <div class="field" id="nPresetBox" hidden><label class="switch"><input type="checkbox" id="nPreset"> Empezar con el contenido de la tarjeta de referencia</label><small>Si no, el perfil nace con textos de ejemplo para completar.</small></div>
-  <div class="inline"><button class="btn pri" id="nGo" type="button">Crear</button><button class="btn" id="nNo" type="button">Cancelar</button></div></div></div>
-
-<div class="modal" id="mKind" hidden><div><h2 id="kTitle">Tipo y módulos</h2>
-  <div class="field"><label>Tipo de perfil</label><div id="kKinds"></div></div>
-  <div class="field"><label class="switch"><input type="checkbox" id="kCatalog"> Botón Carta habilitado</label><small>Al activarlo, el cliente verá “Administrar carta” en su panel y el botón en su tarjeta cuando tenga productos. Al desactivarlo la carta se oculta, pero no se borra.</small></div>
-  <div class="inline"><button class="btn pri" id="kGo" type="button">Guardar</button><button class="btn" id="kNo" type="button">Cancelar</button></div></div></div>
-
-<div class="modal" id="mCred" hidden><div><h2 id="cTitle">Cliente creado</h2>
-  <p>Envíale estos datos. <b>La contraseña solo se muestra ahora.</b></p>
-  <div class="pw" id="cBox"></div>
-  <div class="inline" style="margin-top:14px"><button class="btn pri" id="cCopy" type="button">Copiar</button><button class="btn" id="cNo" type="button">Cerrar</button></div></div></div>
-
-<div class="modal" id="mExp" hidden><div><h2>Vigencia</h2>
-  <p id="eInfo"></p>
-  <div class="inline"><button class="btn sm" data-d="30" type="button">+30 días</button><button class="btn sm" data-d="90" type="button">+90 días</button><button class="btn sm" data-d="365" type="button">+1 año</button><button class="btn sm" data-d="-30" type="button">−30 días</button></div>
-  <div class="field" style="margin-top:12px"><label for="eUntil">O elegir una fecha exacta</label><div class="inline"><input id="eUntil" type="date" style="width:auto"><button class="btn sm" id="eSet" type="button">Fijar</button></div></div>
-  <div class="inline"><button class="btn sm" id="eInf" type="button">Quitar vencimiento</button><button class="btn sm bad" id="ePurge" type="button">Borrar archivos ahora</button><button class="btn" id="eNo" type="button">Cerrar</button></div></div></div>
-
-<script src="/assets/qrcode.js"></script>
-<script src="/assets/qr-ui.js"></script>
+<div class="modal" id="mod" hidden><div id="modIn"></div></div>
+<script src="/assets/vendor.js"></script>
 <script src="/assets/panel.js"></script>
 <script>
 (function () {
-  var $ = P.$, esc = P.esc, S = { clients: [], templates: [], kinds: {}, filter: 'all', q: '' }, cur = null;
-  var ST = { draft: ['Borrador', ''], published: ['Publicado', 'ok'], expired: ['Vencido', 'bad'], purged: ['Finalizado', 'bad'] };
-  var KORDER = ['professional', 'corporate', 'commercial'];
-  function kindOf(c) { return (c.card && c.card.kind) || 'professional'; }
-  function load() {
-    return P.api('GET', '/api/sa/clients').then(function (r) {
-      S.clients = r.clients; S.templates = r.templates; S.kinds = r.kinds || {}; $('blobWarn').hidden = r.blobReady; filters(); draw();
-    }).catch(function (e) { P.toast(e.message, true); });
+  var $ = P.$, esc = P.esc;
+  var S = { tab: 'clients', clients: [], cat: null, blobReady: true, home: '' };
+  var NAMES = { video: 'Videos de entrada', background: 'Fondos', palette: 'Paletas de colores', frame: 'Marcos para la foto', music: 'Música', template: 'Plantillas', pagebg: 'Fondos de página (estructura por páginas)', swatch: 'Colores de ropa (código de vestimenta)', ogimage: 'Imágenes para compartir el link' };
+  var ST = { draft: ['Borrador', 'warn'], published: ['Publicada', 'ok'], expired: ['Vencida', 'bad'], purged: ['Archivos borrados', 'bad'] };
+
+  function modal(html) { $('modIn').innerHTML = html; $('mod').hidden = false; }
+  function closeModal() { $('mod').hidden = true; $('modIn').innerHTML = ''; }
+  $('mod').addEventListener('click', function (e) { if (e.target === $('mod')) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  function origin() { return location.origin; }
+  function run(btn, fn) {
+    if (btn) btn.disabled = true;
+    return Promise.resolve().then(fn).catch(function (e) { P.toast(e.message, true); }).then(function () { if (btn) btn.disabled = false; });
   }
-  function filters() {
-    var n = { all: S.clients.length }; KORDER.forEach(function (k) { n[k] = S.clients.filter(function (c) { return kindOf(c) === k; }).length; });
-    $('fl').innerHTML = [['all', 'Todos']].concat(KORDER.map(function (k) { return [k, (S.kinds[k] || {}).name || k]; })).map(function (f) {
-      return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + esc(f[1]) + '<small>' + n[f[0]] + '</small></button>';
-    }).join('');
+
+  // ---------- Carga ----------
+  function loadClients() { return P.api('GET', '/api/sa/clients').then(function (d) { S.clients = d.clients; S.blobReady = d.blobReady; S.home = d.homeCard; }); }
+  function loadCat() { return P.api('GET', '/api/sa/catalog').then(function (d) { S.cat = d.catalog; S.blobReady = d.blobReady; }); }
+  function render() {
+    $('blobWarn').hidden = S.blobReady;
+    document.querySelectorAll('.tabsb button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === S.tab); });
+    if (S.tab === 'clients') renderClients(); else renderCat(S.tab);
   }
-  function kindRadios(box, name, sel) {
-    $(box).innerHTML = KORDER.map(function (k) { var i = S.kinds[k] || { name: k, desc: '' };
-      return '<label class="opt"><input type="radio" name="' + name + '" value="' + k + '"' + (k === sel ? ' checked' : '') + '><span><b>' + esc(i.name) + '</b><small>' + esc(i.desc) + '</small></span></label>'; }).join('');
+  document.querySelector('.tabsb').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t;
+    var p = S.tab === 'clients' ? loadClients() : S.tab === 'template' ? Promise.all([loadClients(), loadCat()]) : loadCat(); p.then(render).catch(function (x) { P.toast(x.message, true); });
+  });
+
+  // ---------- Clientes ----------
+  function renderClients() {
+    var h = '<div class="box"><div class="inline" style="justify-content:space-between"><h2>Clientes</h2><button class="btn pri" id="bNew">+ Crear cliente</button></div>';
+    if (!S.clients.length) h += '<p style="color:var(--mut)">Todavía no hay clientes. Crea el primero: recibirá una tarjeta base lista para editar.</p>';
+    else {
+      h += '<div class="tw"><table><thead><tr><th>Cliente</th><th>Tarjeta</th><th>Estado</th><th>Vence</th><th>Visitas</th><th></th></tr></thead><tbody>';
+      S.clients.forEach(function (c) {
+        var k = c.card, st = k ? ST[k.status] || ST.draft : ['Sin tarjeta', 'bad'];
+        var warn = k && k.expiresAt && k.eventAt && k.expiresAt < k.eventAt ? ' <span class="chip warn" title="La vigencia termina antes del evento">⚠ antes del evento</span>' : '';
+        h += '<tr><td><b>' + esc(c.name) + '</b><br><small style="color:var(--mut)">@' + esc(c.username) + (c.disabled ? ' · <span style="color:var(--bad)">desactivado</span>' : '') + '</small></td>';
+        h += '<td>' + (k ? esc(k.groom) + ' y ' + esc(k.bride) + '<br><small style="color:var(--mut)">Evento: ' + P.fmtDate(k.eventAt) + ' · ' + k.photos + ' fotos</small>' : '—') + '</td>';
+        h += '<td><span class="chip ' + st[1] + '">' + st[0] + '</span></td>';
+        h += '<td>' + (k && k.expiresAt ? P.fmtDate(k.expiresAt) + '<br><small style="color:var(--mut)">' + (k.status === 'published' ? 'en ' + P.daysLeft(k.expiresAt) + ' días' : '') + '</small>' : '<small style="color:var(--mut)">' + c.durationDays + ' días tras publicar</small>') + warn + '</td>';
+        h += '<td>' + (k ? k.views : 0) + '</td>';
+        h += '<td><div class="acts"><button class="btn sm" data-a="edit" data-id="' + c.id + '">Gestionar</button>';
+        if (k) h += '<a class="btn sm" target="_blank" rel="noopener" href="/panel?c=' + encodeURIComponent(k.id) + '">Editar tarjeta</a>';
+        if (k && k.status === 'published') h += '<a class="btn sm" target="_blank" rel="noopener" href="/c/' + encodeURIComponent(k.slug) + '">Ver</a>';
+        h += '</div></td></tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    h += '</div>';
+    $('view').innerHTML = h;
+    $('bNew').onclick = newClient;
+    $('view').onclick = function (e) { var b = e.target.closest('[data-a=edit]'); if (b) editClient(b.dataset.id); };
   }
-  function draw() {
-    var q = S.q.trim().toLowerCase();
-    var list = S.clients.filter(function (c) {
-      if (S.filter !== 'all' && kindOf(c) !== S.filter) return false;
-      return !q || (c.name + ' ' + c.username + ' ' + (c.card ? c.card.slug + ' ' + c.card.title : '')).toLowerCase().indexOf(q) >= 0;
+
+  function newClient() {
+    modal('<h2>Crear cliente</h2>' +
+      '<div class="field"><label for="nN">Nombre del cliente</label><input type="text" id="nN" placeholder="Ej: Carlos y Alva" maxlength="80"></div>' +
+      '<div class="row"><div class="field"><label for="nU">Usuario</label><input type="text" id="nU" placeholder="carlos-alva" autocapitalize="none" autocomplete="off"></div>' +
+      '<div class="field"><label for="nP">Contraseña</label><input type="text" id="nP" placeholder="(vacío = automática)" autocomplete="off"></div></div>' +
+      '<div class="row"><div class="field"><label for="nS">Link de la tarjeta</label><input type="text" id="nS" placeholder="carlos-y-alva" autocapitalize="none"><small>' + esc(origin()) + '/c/<b id="nSp">…</b></small></div>' +
+      '<div class="field"><label for="nD">Días publicada</label><input type="number" id="nD" value="60" min="1" max="730"><small>Se cuentan desde que el cliente publica.</small></div></div>' +
+      '<label class="switch" style="margin-bottom:8px"><input type="checkbox" id="nC"> Empezar con la tarjeta de Carlos y Alva (datos de ejemplo)</label>' +
+      '<label class="switch" id="nILb" hidden style="margin-bottom:8px"><input type="checkbox" id="nI" checked> Traer la mesa de regalos que ya tenías</label>' +
+      '<div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="nX">Cancelar</button><button class="btn pri" id="nOk">Crear</button></div>');
+    var touched = false;
+    $('nS').oninput = function () { touched = true; $('nSp').textContent = P.slug($('nS').value).replace(/\./g, '') || '…'; };
+    $('nN').oninput = function () { if (!touched) { var s = P.slug($('nN').value).replace(/\./g, ''); $('nS').value = s; $('nSp').textContent = s || '…'; } if (!$('nU').dataset.t) $('nU').value = P.slug($('nN').value).replace(/\./g, ''); };
+    $('nU').oninput = function () { $('nU').dataset.t = '1'; };
+    $('nC').onchange = function () { $('nILb').hidden = !$('nC').checked; };
+    $('nX').onclick = closeModal;
+    $('nOk').onclick = function () {
+      run($('nOk'), function () {
+        return P.api('POST', '/api/sa/clients', { name: $('nN').value, username: $('nU').value, password: $('nP').value, slug: $('nS').value, durationDays: parseInt($('nD').value, 10) || 60, preset: $('nC').checked ? 'carlos' : '', importLegacy: $('nC').checked && $('nI').checked })
+          .then(function (r) { return loadClients().then(function () { render(); credentials(r.username, r.password, r.slug, 'Cliente creado'); }); });
+      });
+    };
+  }
+
+  function credentials(user, pass, slug, title) {
+    var txt = 'Entra a ' + origin() + '/login\nUsuario: ' + user + '\nContraseña: ' + pass;
+    modal('<h2>' + esc(title) + '</h2><p>Envíale estos datos al cliente. <b>La contraseña solo se muestra ahora</b>; si la pierde, puedes generar otra.</p>' +
+      '<div class="pw">' + esc(user) + '<br>' + esc(pass) + '</div>' +
+      '<p style="font-size:.88rem;color:var(--mut)">Entra en: ' + esc(origin()) + '/login' + (slug ? '<br>Su tarjeta quedará en: ' + esc(origin()) + '/c/' + esc(slug) : '') + '</p>' +
+      '<div class="inline" style="justify-content:flex-end"><button class="btn" id="cCp">Copiar datos</button><button class="btn pri" id="cOk">Listo</button></div>');
+    $('cOk').onclick = closeModal;
+    $('cCp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { P.toast('Copiado'); }, function () { P.toast('No se pudo copiar, selecciónalo a mano', true); }); };
+  }
+
+  function editClient(id) {
+    var c = S.clients.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    var k = c.card, until = k && k.expiresAt ? new Date(k.expiresAt).toISOString().slice(0, 10) : '';
+    modal('<h2>' + esc(c.name) + '</h2>' +
+      '<div class="field"><label for="eN">Nombre</label><input type="text" id="eN" value="' + esc(c.name) + '"></div>' +
+      '<div class="row"><div class="field"><label for="eD">Días publicada</label><input type="number" id="eD" min="1" max="730" value="' + c.durationDays + '"></div>' +
+      (k ? '<div class="field"><label for="eS">Link</label><input type="text" id="eS" value="' + esc(k.slug) + '"></div>' : '') + '</div>' +
+      '<label class="switch" style="margin-bottom:12px"><input type="checkbox" id="eX"' + (c.disabled ? ' checked' : '') + '> Desactivar acceso del cliente</label>' +
+      '<div class="inline" style="margin-bottom:6px"><button class="btn pri sm" id="eSave">Guardar cambios</button></div>' +
+      (k ? '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="sub" style="font-family:Cormorant Garamond,serif;font-weight:700;color:var(--pri)">Vigencia de la tarjeta</div>' +
+        '<p style="margin:4px 0 8px;font-size:.9rem">' + (k.expiresAt ? 'Vence el <b>' + P.fmtDate(k.expiresAt) + '</b>.' : 'Aún no se publica: la vigencia empieza cuando el cliente publique.') + ' Evento: <b>' + P.fmtDate(k.eventAt) + '</b>.</p>' +
+        '<div class="inline"><input type="number" id="xD" min="1" max="730" value="30" style="width:90px"><button class="btn sm" id="xAdd">Poner N días desde hoy</button></div>' +
+        '<div class="inline" style="margin-top:8px"><input type="date" id="xU" value="' + until + '" style="width:170px"><button class="btn sm" id="xSet">Vence en esta fecha</button></div>' : '') +
+      '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">' +
+      '<div class="acts"><button class="btn sm" id="ePw">Nueva contraseña</button>' +
+      (k ? '<button class="btn sm bad" id="ePurge">Borrar archivos ahora</button>' : '') +
+      '<button class="btn sm bad" id="eDel">Eliminar cliente</button></div>' +
+      '<div class="inline" style="justify-content:flex-end;margin-top:14px"><button class="btn" id="eX2">Cerrar</button></div>');
+    $('eX2').onclick = closeModal;
+    var after = function (msg) { return loadClients().then(function () { render(); P.toast(msg); }); };
+    $('eSave').onclick = function () {
+      run($('eSave'), function () {
+        var b = { name: $('eN').value, durationDays: parseInt($('eD').value, 10) || c.durationDays, disabled: $('eX').checked };
+        if ($('eS')) b.slug = $('eS').value;
+        return P.api('PUT', '/api/sa/clients/' + c.id, b).then(function () { return after('Guardado'); }).then(closeModal);
+      });
+    };
+    if (k) {
+      $('xAdd').onclick = function () { run($('xAdd'), function () { return P.api('POST', '/api/sa/clients/' + c.id + '/expiry', { days: parseInt($('xD').value, 10) || 30 }).then(function () { return after('Vigencia actualizada'); }).then(closeModal); }); };
+      $('xSet').onclick = function () { if (!$('xU').value) return P.toast('Elige una fecha', true); run($('xSet'), function () { return P.api('POST', '/api/sa/clients/' + c.id + '/expiry', { until: $('xU').value }).then(function () { return after('Vigencia actualizada'); }).then(closeModal); }); };
+      $('ePurge').onclick = function () {
+        if (!confirm('Se borrarán las fotos, la música y la mesa de regalos de esta tarjeta y el link dejará de funcionar. ¿Seguro?')) return;
+        run($('ePurge'), function () { return P.api('POST', '/api/sa/clients/' + c.id + '/purge').then(function () { return after('Archivos borrados'); }).then(closeModal); });
+      };
+    }
+    $('ePw').onclick = function () {
+      if (!confirm('Se generará una contraseña nueva y la anterior dejará de servir. ¿Continuar?')) return;
+      run($('ePw'), function () { return P.api('PUT', '/api/sa/clients/' + c.id, { resetPassword: true }).then(function (r) { credentials(c.username, r.password, k && k.slug, 'Nueva contraseña'); }); });
+    };
+    $('eDel').onclick = function () {
+      if (!confirm('Se eliminará el cliente, su tarjeta y todos sus archivos. No se puede deshacer. ¿Seguro?')) return;
+      run($('eDel'), function () { return P.api('DELETE', '/api/sa/clients/' + c.id).then(function () { return after('Cliente eliminado'); }).then(closeModal); });
+    };
+  }
+
+  // ---------- Catálogo ----------
+  function renderCat(t) {
+    var list = (S.cat && S.cat[t]) || [];
+    var h = '<div class="box"><div class="inline" style="justify-content:space-between"><h2>' + NAMES[t] + '</h2><button class="btn pri" id="bAdd">+ Agregar</button></div>' +
+      '<p style="color:var(--mut);margin:0 0 12px;font-size:.9rem">' + HELP[t] + '</p><div class="grid">';
+    list.forEach(function (it) { h += itemHtml(t, it); });
+    h += '</div></div>';
+    $('view').innerHTML = h;
+    $('bAdd').onclick = function () { addItem(t); };
+    $('view').onclick = function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      var id = b.dataset.id, it = list.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+      if (b.dataset.a === 'hide') run(b, function () { return P.api('PUT', '/api/sa/catalog/' + id, { hidden: !it.hidden }).then(loadCat).then(render); });
+      if (b.dataset.a === 'del') { if (!confirm('¿Borrar "' + it.name + '"? Las tarjetas que lo usan pasarán a la primera opción disponible.')) return; run(b, function () { return P.api('DELETE', '/api/sa/catalog/' + id).then(loadCat).then(render).then(function () { P.toast('Borrado'); }); }); }
+      if (b.dataset.a === 'tune') (t === 'template' ? editTpl(it) : t === 'pagebg' ? tunePg(it) : tuneBg(it));
+    };
+  }
+  var HELP = {
+    video: 'Aparece como pantalla de apertura ("Toca para abrir"). Sube un MP4 vertical (9:16) de menos de 4 MB y se mostrará completo. Si quieres, el sistema captura la portada del primer cuadro.',
+    background: 'Imagen vertical de fondo de la tarjeta. Sube una imagen larga (ideal 9:16); el sistema toma la parte de arriba y la de abajo y estira el color del medio.',
+    palette: 'Cuatro colores: oscuro (títulos y botones), medio (detalles), dorado (acentos) y texto.',
+    frame: 'PNG con fondo transparente (el centro vacío) que se coloca sobre la foto de los novios. Además de los marcos incluidos, puedes subir los tuyos.',
+    music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.',
+    template: 'Diseños listos que los clientes eligen y luego modifican. Para crear una nueva: deja una tarjeta de cliente como quieras (sin datos personales) y guárdala aquí como plantilla. Se copian colores, fondo, letras, textos y ajustes; no sus fotos ni archivos.',
+    pagebg: 'Imagen de fondo para UNA página de la invitación (portada, frase, invitación, etc.). Se estira a todo el ancho; indica cuánto espacio libre dejar arriba/abajo/lados para que el texto no tape los adornos y si el fondo es oscuro o claro.',
+    swatch: 'Colores con nombre que los clientes eligen para decir qué ropa usar (verde salvia, terracota…). También pueden crear uno propio.',
+    ogimage: 'Imágenes (1200×630 px, horizontales) que acompañan al link cuando se comparte por WhatsApp. Los clientes eligen una o suben la suya.'
+  };
+  function itemHtml(t, it) {
+    var h = '<div class="it' + (it.hidden ? ' off' : '') + '">';
+    if (t === 'video') h += '<div class="th" style="background-image:url(' + esc(it.poster || '') + ')">' + (it.poster ? '' : '🎬') + '</div>';
+    else if (t === 'background') h += '<div class="th" style="background-image:url(' + esc(it.url) + ')"></div>';
+    else if (t === 'frame') h += it.url ? '<div class="th sq" style="background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th sq" style="font-size:1rem">Marco en código</div>';
+    else if (t === 'palette') h += '<div class="dots">' + [it.dark, it.mid, it.gold, it.ink].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</div>';
+    else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : '🖼') + '</div><small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
+    else if (t === 'pagebg') h += it.url ? '<div class="th" style="aspect-ratio:1/' + (it.ar || 1.5) + ';max-height:220px;background-size:100% 100%;background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th" style="min-height:60px;background:' + esc(it.css || '#eee') + '"></div>';
+    else if (t === 'swatch') h += '<div class="th sq" style="background:' + esc(it.hex) + ';min-height:54px"></div>';
+    else if (t === 'ogimage') h += '<div class="th" style="aspect-ratio:1200/630;background-image:url(' + esc(it.url) + ')"></div>';
+    else if (t === 'music') h += '<audio controls preload="none" src="' + esc(it.url) + '"></audio>';
+    h += '<b>' + esc(it.name) + '</b>';
+    h += '<div class="acts">' + ((t === 'background' || t === 'template' || t === 'pagebg') && !it.builtin ? '<button class="btn sm" data-a="tune" data-id="' + it.id + '">Ajustar</button>' : '') +
+      '<button class="btn sm" data-a="hide" data-id="' + it.id + '">' + (it.hidden ? 'Mostrar' : 'Ocultar') + '</button>' +
+      (it.builtin ? '' : '<button class="btn sm bad" data-a="del" data-id="' + it.id + '">Borrar</button>') + '</div>';
+    if (it.builtin) h += '<small style="color:var(--mut)">Incluido</small>';
+    return h + '</div>';
+  }
+
+  // Primer cuadro de un video como JPG (para el fondo borroso de la portada).
+  function videoPoster(file) {
+    return new Promise(function (res, rej) {
+      var v = document.createElement('video'), u = URL.createObjectURL(file);
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = u;
+      var done = false, fail = function () { if (!done) { done = true; URL.revokeObjectURL(u); rej(new Error('No se pudo leer el video')); } };
+      v.onerror = fail; setTimeout(fail, 12000);
+      v.onloadeddata = function () { v.currentTime = Math.min(0.2, (v.duration || 1) / 2); };
+      v.onseeked = function () {
+        if (done) return; done = true;
+        var k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function (b) { URL.revokeObjectURL(u); b ? res(b) : rej(new Error('No se pudo crear la portada')); }, 'image/jpeg', 0.8);
+      };
     });
-    $('rows').innerHTML = list.length ? list.map(function (c) {
-      var k = c.card, st = k ? ST[k.status] || ST.draft : ['—', ''], kind = kindOf(c), cat = k && k.modules && k.modules.catalog;
-      var vence = !k ? '—' : k.status === 'published' || k.expiresAt ? (k.expiresAt ? P.fmtDate(k.expiresAt) + (k.expiresAt > Date.now() ? ' <span class="sub">(' + P.daysLeft(k.expiresAt) + ' d)</span>' : '') : 'Sin vencimiento') : 'Al publicar' + (c.durationDays ? ' (' + c.durationDays + ' d)' : '');
-      var id = ' data-id="' + c.id + '"';
-      return '<article class="cl' + (c.disabled ? ' off' : '') + '"><div class="top2"><div style="min-width:0"><h3>' + esc(c.name) + '</h3><span class="sub">' + esc(c.username) + (c.disabled ? ' · desactivado' : '') + '</span></div>' +
-        '<div class="tags"><span class="chip kindchip ' + kind + '">' + esc((S.kinds[kind] || {}).name || kind) + '</span><span class="chip ' + st[1] + '">' + st[0] + '</span>' + (cat ? '<span class="chip warn">Carta</span>' : '') + '</div></div>' +
-        '<dl><dt>Link</dt><dd>' + (k ? '/p/' + esc(k.slug) : '—') + '</dd><dt>Vence</dt><dd>' + vence + '</dd><dt>Visitas</dt><dd>' + (k ? k.views : 0) + '</dd></dl>' +
-        '<div class="acts">' + (k ? '<a class="btn sm pri" href="/panel?c=' + k.id + '" target="_blank" rel="noopener">Editar perfil</a>' + (cat ? '<a class="btn sm gold" href="/carta-admin?c=' + k.id + '" target="_blank" rel="noopener">Administrar carta</a>' : '') +
-          (k.status === 'published' ? '<a class="btn sm" href="/p/' + esc(k.slug) + '" target="_blank" rel="noopener">Ver</a>' : '') : '') + '</div>' +
-        '<details><summary>Más acciones</summary><div class="acts">' + (k ? (k.status === 'published' ? '<button class="btn sm" data-a="copy"' + id + ' type="button">Copiar link</button>' : '') +
-          '<button class="btn sm" data-a="qr"' + id + ' type="button">QR</button><button class="btn sm" data-a="exp"' + id + ' type="button">Vigencia</button><button class="btn sm" data-a="kind"' + id + ' type="button">Tipo y módulos</button>' : '') +
-          '<button class="btn sm" data-a="pw"' + id + ' type="button">Contraseña</button><button class="btn sm" data-a="slug"' + id + ' type="button">Cambiar link</button>' +
-          '<button class="btn sm" data-a="off"' + id + ' type="button">' + (c.disabled ? 'Activar' : 'Desactivar') + '</button><button class="btn sm bad" data-a="del"' + id + ' type="button">Eliminar</button></div></details></article>';
-    }).join('') : '<p class="empty">' + (S.clients.length ? 'Ningún cliente coincide con el filtro.' : 'Aún no hay clientes. Crea el primero.') + '</p>';
   }
-  $('fl').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; S.filter = b.getAttribute('data-f'); filters(); draw(); });
-  $('q').addEventListener('input', function () { S.q = this.value; draw(); });
-  function find(id) { return S.clients.filter(function (c) { return c.id === id; })[0]; }
-  function cred(title, rows) { $('cTitle').textContent = title; $('cBox').textContent = rows.join('\n'); $('cBox').style.whiteSpace = 'pre-wrap'; $('mCred').hidden = false; }
-  function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { P.toast('Copiado'); }).catch(function () { P.toast('Selecciona y copia el texto', true); }); }
-
-  $('rows').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-a]'); if (!b) return; var c = find(b.getAttribute('data-id')), a = b.getAttribute('data-a'); if (!c) return;
-    if (a === 'copy') copy(location.origin + '/p/' + c.card.slug);
-    else if (a === 'qr') PFQR.open({ url: location.origin + '/p/' + c.card.slug, name: c.card.slug, download: true });
-    else if (a === 'pw') { if (!confirm('¿Generar una contraseña nueva para ' + c.name + '? La anterior dejará de servir.')) return;
-      P.api('PUT', '/api/sa/clients/' + c.id, { resetPassword: true }).then(function (r) { cred('Contraseña nueva', ['Usuario: ' + c.username, 'Contraseña: ' + r.password, 'Entrar en: ' + location.origin + '/login']); }).catch(function (x) { P.toast(x.message, true); }); }
-    else if (a === 'off') P.api('PUT', '/api/sa/clients/' + c.id, { disabled: !c.disabled }).then(load).catch(function (x) { P.toast(x.message, true); });
-    else if (a === 'del') { if (!confirm('¿Eliminar a ' + c.name + ' y todo su perfil (textos, fotos y archivos)? No se puede deshacer.')) return;
-      P.api('DELETE', '/api/sa/clients/' + c.id).then(function () { P.toast('Cliente eliminado'); load(); }).catch(function (x) { P.toast(x.message, true); }); }
-    else if (a === 'slug') { var n = prompt('Nuevo link para el perfil (solo letras, números y guiones):', c.card.slug); if (!n || n === c.card.slug) return;
-      P.api('PUT', '/api/sa/clients/' + c.id, { slug: n }).then(function () { P.toast('Link actualizado'); load(); }).catch(function (x) { P.toast(x.message, true); }); }
-    else if (a === 'exp') { cur = c; expInfo(); $('mExp').hidden = false; }
-    else if (a === 'kind') { cur = c; $('kTitle').textContent = 'Tipo y módulos · ' + c.name; kindRadios('kKinds', 'kk', kindOf(c)); $('kCatalog').checked = !!(c.card.modules && c.card.modules.catalog); $('mKind').hidden = false; }
-  });
-  function expInfo() {
-    var k = cur.card; $('eInfo').textContent = k.expiresAt ? 'Vence el ' + P.fmtDate(k.expiresAt) + '.' : 'Sin fecha de vencimiento (' + (k.status === 'published' ? 'ilimitado' : 'empieza a contar al publicar, ' + (cur.durationDays || 'sin límite') + ' días') + ').';
+  // Color medio de la franja central de una imagen (para rellenar entre arriba y abajo).
+  function samplePaper(canvas) {
+    var x = canvas.getContext('2d'), w = canvas.width, h = canvas.height, d = x.getImageData(0, Math.floor(h * 0.48), w, Math.max(1, Math.floor(h * 0.04))).data, r = 0, g = 0, b = 0, n = 0;
+    for (var i = 0; i < d.length; i += 16) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    return '#' + [r, g, b].map(function (v) { return Math.round(v / n).toString(16).padStart(2, '0'); }).join('');
   }
-  function exp(body) { return P.api('POST', '/api/sa/clients/' + cur.id + '/expiry', body).then(function () { P.toast('Vigencia actualizada'); return load(); }).then(function () { cur = find(cur.id); expInfo(); }).catch(function (x) { P.toast(x.message, true); }); }
-  document.querySelectorAll('#mExp [data-d]').forEach(function (b) { b.addEventListener('click', function () { exp({ days: +b.getAttribute('data-d') }); }); });
-  $('eSet').addEventListener('click', function () { if ($('eUntil').value) exp({ until: $('eUntil').value }); });
-  $('eInf').addEventListener('click', function () { exp({ unlimited: true }); });
-  $('ePurge').addEventListener('click', function () { if (!confirm('Se borrarán fotos y PDF de este perfil (los textos se conservan).')) return;
-    P.api('POST', '/api/sa/clients/' + cur.id + '/purge', {}).then(function () { P.toast('Archivos borrados'); $('mExp').hidden = true; load(); }).catch(function (x) { P.toast(x.message, true); }); });
-  $('eNo').addEventListener('click', function () { $('mExp').hidden = true; });
-  $('kNo').addEventListener('click', function () { $('mKind').hidden = true; });
-  $('kGo').addEventListener('click', function () {
-    var sel = document.querySelector('#kKinds input:checked'), b = this; b.disabled = true;
-    P.api('PUT', '/api/sa/clients/' + cur.id, { kind: sel ? sel.value : kindOf(cur), modules: { catalog: $('kCatalog').checked } }).then(function () { $('mKind').hidden = true; P.toast('Guardado'); return load(); })
-      .catch(function (x) { P.toast(x.message, true); }).then(function () { b.disabled = false; });
-  });
 
-  $('bNew').addEventListener('click', function () {
-    $('nTpl').innerHTML = S.templates.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('');
-    ['nName', 'nUser', 'nPass', 'nSlug'].forEach(function (i) { $(i).value = ''; }); $('nDays').value = 365; $('nPreset').checked = false; $('nCatalog').checked = false; kindRadios('nKinds', 'nk', 'professional'); tplChange(); $('mNew').hidden = false; $('nName').focus();
-  });
-  function tplChange() { var t = S.templates.filter(function (x) { return x.id === $('nTpl').value; })[0]; $('nPresetBox').hidden = !(t && t.presets && t.presets.length); }
-  $('nTpl').addEventListener('change', tplChange);
-  $('nKinds').addEventListener('change', function (e) { if (e.target.value === 'commercial') $('nCatalog').checked = true; });
-  $('nSlug').addEventListener('input', function () { $('nSlugHint').textContent = 'Quedará como ' + location.origin + '/p/' + (this.value || '…'); });
-  $('nNo').addEventListener('click', function () { $('mNew').hidden = true; });
-  $('nGo').addEventListener('click', function () {
-    var t = S.templates.filter(function (x) { return x.id === $('nTpl').value; })[0];
-    this.disabled = true; var b = this;
-    P.api('POST', '/api/sa/clients', { name: $('nName').value, username: $('nUser').value, password: $('nPass').value, slug: $('nSlug').value, tplId: $('nTpl').value, kind: (document.querySelector('#nKinds input:checked') || {}).value || 'professional', modules: { catalog: $('nCatalog').checked }, durationDays: $('nDays').value, preset: $('nPreset').checked && t && t.presets[0] ? t.presets[0] : '' })
-      .then(function (r) { $('mNew').hidden = true; cred('Cliente creado', ['Usuario: ' + r.username, 'Contraseña: ' + r.password, 'Entrar en: ' + location.origin + '/login', 'Su perfil: ' + location.origin + '/p/' + r.slug]); load(); })
-      .catch(function (x) { P.toast(x.message, true); }).then(function () { b.disabled = false; });
-  });
-  $('cCopy').addEventListener('click', function () { copy($('cBox').textContent); });
-  $('cNo').addEventListener('click', function () { $('mCred').hidden = true; });
-  $('bClean').addEventListener('click', function () { P.api('POST', '/api/sa/cleanup', {}).then(function (r) { P.toast(r.purged + ' perfil(es) vencido(s) limpiado(s)'); load(); }).catch(function (x) { P.toast(x.message, true); }); });
-  $('bOut').addEventListener('click', function () { P.api('POST', '/api/auth/logout', {}).then(function () { location.href = '/login'; }); });
-  P.api('GET', '/api/auth/me').then(function (d) { if (d.role !== 'super') location.replace('/login'); else load(); });
+  function addItem(t) {
+    var title = { video: 'Agregar video', background: 'Agregar fondo', palette: 'Agregar paleta', frame: 'Agregar marco', music: 'Agregar música', template: 'Guardar tarjeta como plantilla', swatch: 'Agregar color de ropa', pagebg: 'Agregar fondo de página', ogimage: 'Agregar imagen para compartir' }[t];
+    var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', pagebg: 'Jardín · portada', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
+    if (t === 'swatch') f += '<div class="field"><label>Color</label><input type="color" id="aH" value="#8f9f83"></div>';
+    else if (t === 'template') {
+      f += '<div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="aK">Tipo de evento</label><select id="aK"><option value="boda">Boda</option><option value="xv">XV años</option><option value="bautizo">Bautizo</option><option value="cumple">Cumpleaños</option><option value="otro">Otro</option></select></div>' +
+        '<div class="field"><label for="aD">Descripción corta</label><input type="text" id="aD" maxlength="160"></div>' +
+        '<div class="field"><label for="aF">Miniatura (opcional, imagen vertical)</label><input type="file" id="aF" accept="image/*"></div>';
+    } else if (t === 'palette') {
+      f += '<div class="row">' + [['dark', 'Oscuro', '#50614a'], ['mid', 'Medio', '#7a8c6e'], ['gold', 'Dorado', '#a47c2c'], ['ink', 'Texto', '#4b4a3b']].map(function (c) { return '<div class="field"><label>' + c[1] + '</label><input type="color" id="c_' + c[0] + '" value="' + c[2] + '"></div>'; }).join('') + '</div>' +
+        '<div class="note" style="margin-bottom:8px">Se verá así en los botones y títulos: <b id="pvT" style="font-family:Cormorant Garamond,serif;font-size:1.3rem">Carlos y Alva</b></div>';
+    } else {
+      var acc = { video: 'video/mp4,video/webm', background: 'image/*', pagebg: 'image/*', frame: 'image/png', music: 'audio/*', ogimage: 'image/*' }[t];
+      f += '<div class="field"><label for="aF">Archivo</label><input type="file" id="aF" accept="' + acc + '"><small id="aFh"></small></div>';
+      if (t === 'background') f += '<div class="row"><div class="field"><label>Color del centro</label><input type="color" id="aPaper" value="#fef8f1"><small>Se calcula solo; cámbialo si no combina.</small></div></div>' +
+        '<div class="field"><label>Parte de arriba usada: <b id="aTv">36</b>%</label><input type="range" id="aT" min="15" max="55" value="36"></div>' +
+        '<div class="field"><label>Parte de abajo usada: <b id="aBv">35</b>%</label><input type="range" id="aB" min="15" max="55" value="35"></div>' +
+        '<div class="field"><label>Espacio libre arriba del texto: <b id="aPtv">66</b></label><input type="range" id="aPt" min="30" max="120" value="66"><small>Súbelo si el fondo tiene adornos arriba que tapan los nombres.</small></div>' +
+        '<div class="field"><label>Espacio libre abajo del texto: <b id="aPbv">84</b></label><input type="range" id="aPb" min="30" max="120" value="84"></div>';
+      if (t === 'pagebg') f += PGF({});
+      if (t === 'frame') f += '<div class="field"><label>Margen interior: <b id="aIv">10</b>%</label><input type="range" id="aI" min="0" max="30" value="10"><small>Cuánto se mete la foto para quedar dentro del marco.</small></div>';
+    }
+    f += '<div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="aX">Cancelar</button><button class="btn pri" id="aOk">Guardar</button></div><div id="aSt" style="margin-top:8px;font-size:.88rem;color:var(--mut)"></div>';
+    modal(f);
+    $('aX').onclick = closeModal;
+    var st = function (m) { if ($('aSt')) $('aSt').textContent = m; };
+    var bgInfo = null;
+    if (t === 'palette') { var upd = function () { $('pvT').style.color = $('c_dark').value; }; document.querySelectorAll('#modIn input[type=color]').forEach(function (i) { i.oninput = upd; }); upd(); }
+    if (t === 'background') {
+      $('aPt').oninput = function () { $('aPtv').textContent = $('aPt').value; }; $('aPb').oninput = function () { $('aPbv').textContent = $('aPb').value; };
+      $('aT').oninput = function () { $('aTv').textContent = $('aT').value; }; $('aB').oninput = function () { $('aBv').textContent = $('aB').value; };
+      $('aF').onchange = function () {
+        var file = $('aF').files[0]; if (!file) return;
+        P.resizeImage(file, 1600, 0.82).then(function (r) { bgInfo = r; $('aPaper').value = samplePaper(r.canvas); $('aFh').textContent = r.w + '×' + r.h + ' px'; }).catch(function (e) { P.toast(e.message, true); });
+      };
+    }
+    if (t === 'pagebg') pgBind('a');
+    if (t === 'frame') $('aI').oninput = function () { $('aIv').textContent = $('aI').value; };
+    $('aOk').onclick = function () {
+      run($('aOk'), function () {
+        var name = $('aN').value.trim(); if (!name) throw new Error('Ponle un nombre');
+        var body = { type: t, name: name };
+        if (t === 'palette') { ['dark', 'mid', 'gold', 'ink'].forEach(function (k) { body[k] = $('c_' + k).value; }); return P.api('POST', '/api/sa/catalog', body).then(done); }
+        if (t === 'swatch') { body.hex = $('aH').value; return P.api('POST', '/api/sa/catalog', body).then(done); }
+        if (t === 'template') {
+          body.fromCard = $('aC').value; body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
+          var tp = tf ? P.resizeImage(tf, 400, 0.8).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'thumb', 'catalog/thumb'); }).then(function (u) { body.thumb = u; }) : Promise.resolve();
+          return tp.then(function () { return P.api('POST', '/api/sa/catalog', body); }).then(done);
+        }
+        var file = $('aF').files[0]; if (!file) throw new Error('Elige un archivo');
+        if (t === 'video' && file.size > 4 * 1024 * 1024 && !confirm('Este video pesa ' + (file.size / 1048576).toFixed(1) + ' MB. En celulares con poco internet tardará en abrir. ¿Subirlo igual?')) return;
+        st('Subiendo…');
+        var p;
+        if (t === 'video') {
+          p = P.upload(file, 'video', 'catalog/video').then(function (u) { body.url = u; st('Creando portada…'); return videoPoster(file).then(function (b) { return P.upload(new File([b], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'poster', 'catalog/poster'); }).then(function (pu) { body.poster = pu; }, function () { /* sin portada */ }); });
+        } else if (t === 'background') {
+          p = (bgInfo ? Promise.resolve(bgInfo) : P.resizeImage(file, 1600, 0.82)).then(function (r) { body.ar = r.h / r.w; body.paper = $('aPaper').value; body.topPct = +$('aT').value; body.botPct = +$('aB').value; body.padTop = +$('aPt').value; body.padBot = +$('aPb').value; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'bg', 'catalog/bg'); }).then(function (u) { body.url = u; });
+        } else if (t === 'pagebg') {
+          p = P.resizeImage(file, 1400, 0.85).then(function (r) { Object.assign(body, pgRead('a')); body.ar = r.h / r.w; return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'pg', 'catalog/pg'); }).then(function (u) { body.url = u; });
+        } else if (t === 'frame') {
+          p = P.resizeImage(file, 1200, 0.92, true).then(function (r) { body.inset = +$('aI').value; return P.upload(new File([r.blob], P.slug(name) + '.png', { type: 'image/png' }), 'frame', 'catalog/frame'); }).then(function (u) { body.url = u; });
+        } else if (t === 'ogimage') {
+          p = P.resizeImage(file, 1200, 0.85).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'og', 'catalog/og'); }).then(function (u) { body.url = u; });
+        } else { p = P.upload(file, 'music', 'catalog/music').then(function (u) { body.url = u; }); }
+        return p.then(function () { st('Guardando…'); return P.api('POST', '/api/sa/catalog', body); }).then(done);
+      }).then(function () { st(''); });
+    };
+    function done() { closeModal(); return loadCat().then(render).then(function () { P.toast('Agregado al catálogo'); }); }
+  }
+
+  function editTpl(it) {
+    modal('<h2>Editar plantilla</h2><div class="field"><label for="tN">Nombre</label><input id="tN" maxlength="60" value="' + esc(it.name) + '"></div><div class="field"><label for="tD">Descripción</label><input id="tD" maxlength="160" value="' + esc(it.desc || '') + '"></div>' +
+      '<div class="field"><label for="tK">Tipo</label><select id="tK">' + ['boda', 'xv', 'bautizo', 'cumple', 'otro'].map(function (k) { return '<option' + (k === it.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+      '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
+    $('tX').onclick = closeModal;
+    $('tOk').onclick = function () { run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { name: $('tN').value, desc: $('tD').value, kind: $('tK').value }).then(function () { closeModal(); return loadCat().then(render); }); }); };
+  }
+  function PGF(it) {
+    var v = function (k, d) { return it[k] != null ? it[k] : d; };
+    var sl = function (id, lab, k, d, mn, mx) { return '<div class="field"><label>' + lab + ': <b id="' + id + 'v">' + v(k, d) + '</b>%</label><input type="range" id="' + id + '" min="' + mn + '" max="' + mx + '" step="0.5" value="' + v(k, d) + '"></div>'; };
+    return sl('aPt', 'Espacio libre arriba', 'padTop', 20, 0, 45) + sl('aPb', 'Espacio libre abajo', 'padBot', 20, 0, 45) + sl('aPx', 'Margen a los lados', 'padX', 12, 0, 35) +
+      '<div class="field"><label>Tono del fondo</label><select id="aTone"><option value="dark"' + (it.tone === 'dark' ? ' selected' : '') + '>Oscuro (texto claro)</option><option value="light"' + (it.tone !== 'dark' ? ' selected' : '') + '>Claro (texto oscuro)</option></select></div>' +
+      '<label class="switch"><input type="checkbox" id="aFlip"' + (it.flip ? ' checked' : '') + '> Espejar horizontalmente</label>';
+  }
+  function pgBind(pre) { ['Pt', 'Pb', 'Px'].forEach(function (k) { var e = $('a' + k); if (e) e.oninput = function () { $('a' + k + 'v').textContent = e.value; }; }); }
+  function pgRead() { return { padTop: +$('aPt').value, padBot: +$('aPb').value, padX: +$('aPx').value, tone: $('aTone').value, flip: $('aFlip').checked }; }
+  function tunePg(it) {
+    modal('<h2>Ajustar fondo de página</h2><div class="inline" style="align-items:flex-start"><div class="prev" style="background-size:100% 100%;aspect-ratio:1/' + (it.ar || 1.5) + ';background-image:url(' + esc(it.url) + ')"></div><div style="flex:1;min-width:200px"><div class="field"><label for="tN">Nombre</label><input type="text" id="tN" value="' + esc(it.name) + '"></div>' + PGF(it) + '</div></div><div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
+    pgBind(); $('tX').onclick = closeModal;
+    $('tOk').onclick = function () { run($('tOk'), function () { var b = pgRead(); b.name = $('tN').value; return P.api('PUT', '/api/sa/catalog/' + it.id, b).then(function () { closeModal(); return loadCat().then(render); }); }); };
+  }
+  function tuneBg(it) {
+    var pre = function () { return 'background:' + esc(it.paper) + ' url(' + esc(it.url) + ')'; };
+    modal('<h2>Ajustar fondo</h2><div class="inline" style="align-items:flex-start"><div class="prev" style="background-image:url(' + esc(it.url) + ')"></div><div style="flex:1;min-width:200px">' +
+      '<div class="field"><label for="tN">Nombre</label><input type="text" id="tN" value="' + esc(it.name) + '"></div>' +
+      '<div class="field"><label>Color del centro</label><input type="color" id="tP" value="' + esc(it.paper) + '"></div>' +
+      '<div class="field"><label>Arriba: <b id="tTv">' + it.topPct + '</b>%</label><input type="range" id="tT" min="15" max="55" value="' + it.topPct + '"></div>' +
+      '<div class="field"><label>Abajo: <b id="tBv">' + it.botPct + '</b>%</label><input type="range" id="tB" min="15" max="55" value="' + it.botPct + '"></div>' +
+      '<div class="field"><label>Espacio arriba del texto: <b id="tPtv">' + (it.padTop || 66) + '</b></label><input type="range" id="tPt" min="30" max="120" value="' + (it.padTop || 66) + '"></div>' +
+      '<div class="field"><label>Espacio abajo del texto: <b id="tPbv">' + (it.padBot || 84) + '</b></label><input type="range" id="tPb" min="30" max="120" value="' + (it.padBot || 84) + '"></div></div></div>' +
+      '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
+    $('tT').oninput = function () { $('tTv').textContent = $('tT').value; }; $('tB').oninput = function () { $('tBv').textContent = $('tB').value; };
+    $('tPt').oninput = function () { $('tPtv').textContent = $('tPt').value; }; $('tPb').oninput = function () { $('tPbv').textContent = $('tPb').value; };
+    $('tX').onclick = closeModal;
+    $('tOk').onclick = function () {
+      run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { padTop: +$('tPt').value, padBot: +$('tPb').value, name: $('tN').value, paper: $('tP').value, topPct: +$('tT').value, botPct: +$('tB').value }).then(function () { closeModal(); return loadCat().then(render); }); });
+    };
+  }
+
+  // ---------- Cabecera ----------
+  $('bOut').onclick = function () { P.api('POST', '/api/auth/logout').then(function () { location.href = '/login'; }, function () { location.href = '/login'; }); };
+  $('bClean').onclick = function () { run($('bClean'), function () { return P.api('POST', '/api/sa/cleanup').then(function (r) { P.toast(r.purged ? r.purged + ' tarjeta(s) vencida(s) limpiadas' : 'No había nada vencido'); return loadClients().then(render); }); }); };
+  // ---------- Inicio ----------
+  P.api('GET', '/api/auth/me').then(function (m) {
+    if (!m || m.role !== 'super') { location.href = m && m.role === 'client' ? '/panel' : '/login'; return; }
+    return loadClients().then(render);
+  }).catch(function (e) { P.toast(e.message, true); });
 })();
-</script></body></html>
+</script>
+</body></html>

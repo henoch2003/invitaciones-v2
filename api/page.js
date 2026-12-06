@@ -5,7 +5,6 @@ const path = require('path');
 const cards = require('../lib/cards');
 const A = require('../lib/auth');
 const { esc } = require('../lib/util');
-const EX = require('../lib/exact');
 
 const T = {};
 function tpl(name) {
@@ -62,7 +61,6 @@ module.exports = async (req, res) => {
     let img = '';
     if (sh.imageId === 'custom' && sh.imageUrl) img = sh.imageUrl;
     else if (theme.shareImage && theme.shareImage.url) img = abs(theme.shareImage.url);
-    if (!img && d.exact) img = origin + '/assets/tpl/tpl-' + d.exact.id + '.jpg';
     if (!img) img = d.photo.url || (origin + '/assets/og-default.jpg');
     const meta = [
       `<title>${esc(title)}</title>`,
@@ -74,10 +72,6 @@ module.exports = async (req, res) => {
       `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">`,
     ].join('\n');
     const data = { card: { id: card.id, slug: card.slug, data: d }, theme, preview };
-    if (d.exact) {
-      const cv = (cat.video || []).find((x) => x.url === d.exact.video);
-      return html(res, 200, EX.render(d.exact, { meta: meta, tz: d.tz, intro: !(preview && url.searchParams.get('intro') !== '1'), videoPoster: cv ? cv.poster : '' }));
-    }
     const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     html(res, 200, tpl('card').replace('%%META%%', () => meta).replace('%%DATA%%', () => json));
   } catch (e) {
