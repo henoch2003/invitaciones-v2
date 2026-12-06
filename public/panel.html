@@ -242,7 +242,9 @@ details.sec > .in { padding: 4px 16px 16px; }
   <div class="inline" style="margin-top:8px"><button class="btn sm" id="ogUp" type="button">Subir mi imagen</button><input type="file" id="ogFile" accept="image/*" hidden><span id="ogName" class="note"></span></div>
 </div></details>
 
-<details class="sec" open><summary>11 · Publicar y compartir</summary><div class="in" id="share"></div></details>
+<div id="exForm"></div>
+
+<details class="sec" open id="secPub"><summary>11 · Publicar y compartir</summary><div class="in" id="share"></div></details>
 
 </main>
 
@@ -302,13 +304,20 @@ details.sec > .in { padding: 4px 16px 16px; }
 
   /* ---------- Guardado automático ---------- */
   function changed() { dirty = true; $('saved').textContent = 'Sin guardar…'; push(); clearTimeout(saveT); saveT = setTimeout(save, 1400); renderAux(); }
+  function reloadExact() {
+    frames.forEach(function (f) {
+      var y = 0; try { y = f.el.contentWindow.scrollY; } catch (e) { /* aún cargando */ }
+      f.el.onload = function () { try { f.el.contentWindow.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { /* nada */ } };
+      f.el.src = '/c/' + encodeURIComponent(S.card.slug) + '?preview=1&t=' + Date.now();
+    });
+  }
   function save() {
     clearTimeout(saveT);
     if (saving) { saveT = setTimeout(save, 600); return Promise.resolve(); }
     if (!dirty) return Promise.resolve();
     saving = true; dirty = false; $('saved').innerHTML = '<span class="spin"></span> Guardando…';
     return P.api('PUT', '/api/my/card' + Q, { data: S.data }).then(function (r) {
-      S.card = r.card; $('saved').textContent = dirty ? 'Sin guardar…' : 'Guardado ✓'; header();
+      S.card = r.card; $('saved').textContent = dirty ? 'Sin guardar…' : 'Guardado ✓'; header(); if (S.data.exact) reloadExact();
     }).catch(function (e) { dirty = true; $('saved').textContent = 'No se guardó'; P.toast(e.message, true); })
       .then(function () { saving = false; });
   }
@@ -559,7 +568,7 @@ details.sec > .in { padding: 4px 16px 16px; }
     var list = (S.catalog.template || []).filter(function (t) { return !t.hidden; });
     $('tpls').innerHTML = list.length ? list.map(function (t) {
       return '<div class="opt' + (S.data.tplId === t.id ? ' on' : '') + '" style="cursor:default"><div class="th" style="aspect-ratio:9/14;background:#eee center/cover url(\'' + esc(t.thumb || '') + '\')"></div><span class="n">' + esc(t.name) + '</span><small style="display:block;color:var(--mut)">' + esc(t.desc || '') + '</small>' +
-        '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px"><button class="btn sm pri" type="button" data-t="' + esc(t.id) + '" data-m="all">Usar completa</button><button class="btn sm" type="button" data-t="' + esc(t.id) + '" data-m="design">Solo diseño</button></div></div>';
+        '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px"><button class="btn sm pri" type="button" data-t="' + esc(t.id) + '" data-m="all">Usar completa</button><button class="btn sm" type="button"' + (t.exact ? ' hidden' : '') + ' data-t="' + esc(t.id) + '" data-m="design">Solo diseño</button></div></div>';
     }).join('') : '<p class="note">Aún no hay plantillas disponibles.</p>';
     $('tpls').querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () {
       var all = b.getAttribute('data-m') === 'all';
@@ -567,6 +576,7 @@ details.sec > .in { padding: 4px 16px 16px; }
       save().then(function () { return P.api('POST', '/api/my/template' + Q, { id: b.getAttribute('data-t'), mode: all ? 'all' : 'design' }); }).then(function (r) {
         S.card = r.card; S.data = r.card.data; dirty = false; document.querySelectorAll('[data-p]').forEach(function (el) { var v = get(el.getAttribute('data-p')); if (el.type === 'checkbox') el.checked = !!v; else el.value = v == null ? '' : v; });
         renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); renderTpls(); renderCals(); renderExtras(); renderOg(); renderQr(); fontPrev(); initPages(); recToggle(); header(); push(); P.toast('Plantilla aplicada');
+      renderExact(); reloadExact();
       }).catch(function (e) { P.toast(e.message, true); });
     }); });
   }
@@ -628,6 +638,13 @@ details.sec > .in { padding: 4px 16px 16px; }
   /* ---------- Publicar ---------- */
   function warnings() {
     var d = S.data, w = [];
+    if (d.exact) {
+      var v = d.exact.values;
+      if (/^Nombre( del.*)?$/.test(v.nombre)) w.push('Todavía está el nombre de ejemplo.');
+      if (!v.whatsapp) w.push('Falta el número de WhatsApp para confirmar asistencia.');
+      if (v.lugar === 'Nombre del local' || v.lugarNombre === 'Nombre') w.push('Todavía está el lugar de ejemplo.');
+      return w;
+    }
     if (/^Nombre del (novio|novia)$/.test(d.groom) || /^Nombre del (novio|novia)$/.test(d.bride)) w.push('Todavía están los nombres de ejemplo de los novios.');
     if (!d.ceremony.mapsUrl) w.push('Falta el link de Google Maps (no aparecerá el botón «Ver ubicación»).');
     if (d.ui && d.ui.rsvp !== 'off' && !d.rsvp.phone) w.push('Falta el número de WhatsApp para confirmar asistencia.');
@@ -666,13 +683,70 @@ details.sec > .in { padding: 4px 16px 16px; }
   $('pvOpen').addEventListener('click', function () { $('pvModal').hidden = false; if (!frames[1]) regFrame($('pvFrame2')); });
   $('pvClose').addEventListener('click', function () { $('pvModal').hidden = true; });
 
+  /* ---------- Formulario propio de cada plantilla exacta ---------- */
+  function renderExact() {
+    var ex = S.data.exact, box = $('exForm');
+    document.querySelectorAll('#ed > details.sec').forEach(function (d, i) { if (i > 0 && d.id !== 'secPub' && !box.contains(d)) d.style.display = ex ? 'none' : ''; });
+    var tabs = document.querySelector('.tabs'); if (tabs) tabs.style.display = ex ? 'none' : '';
+    var ln = $('lockNote'); if (ln && ex) ln.hidden = true;
+    $('secPub').querySelector('summary').textContent = ex ? 'Publicar y compartir' : '11 · Publicar y compartir';
+    if (!ex) { box.innerHTML = ''; return; }
+    var sc = S.meta.exact[ex.id], n = 0;
+    function sec(title, inner, open) { return '<details class="sec"' + (open ? ' open' : '') + '><summary>' + (++n) + ' · ' + esc(title) + '</summary><div class="in">' + inner + '</div></details>'; }
+    var h = '<p class="note">🔒 <b>' + esc(sc.name) + '</b>: el diseño queda tal cual. Puedes cambiar tus datos, el video de entrada y los fondos de la plantilla.</p>';
+    sc.groups.forEach(function (g, gi) {
+      h += sec(g.title, g.fields.map(function (f) {
+        var id = 'x_' + f.k, v = ex.values[f.k] || '', a = ' id="' + id + '" data-x="' + f.k + '"' + (f.max ? ' maxlength="' + f.max + '"' : '');
+        if (f.type === 'image') return '<div class="field"><label>' + esc(f.label) + '</label>' + (v ? '<img src="' + esc(v) + '" alt="" style="display:block;max-width:110px;max-height:130px;margin-bottom:8px;border-radius:8px">' : '') +
+          '<div class="inline"><button class="btn sm" type="button" data-up="' + f.k + '">Subir imagen</button>' + (v && v !== f.def ? '<button class="btn sm bad" type="button" data-rmimg="' + f.k + '">Quitar</button>' : '') + '</div></div>';
+        var ctl = f.type === 'area' ? '<textarea rows="' + (f.rows || 3) + '"' + a + '>' + esc(v) + '</textarea>' : '<input type="' + ({ date: 'date', time: 'time', url: 'url', phone: 'tel' }[f.type] || 'text') + '"' + a + ' value="' + esc(v) + '">';
+        return '<div class="field"><label for="' + id + '">' + esc(f.label) + '</label>' + ctl + '</div>';
+      }).join(''), gi === 0);
+    });
+    var vids = [{ name: 'Original de la plantilla', url: '', poster: sc.poster }].concat((S.catalog.video || []).filter(function (x) { return !x.hidden && x.url !== sc.video; }));
+    var mine = ex.video && !vids.some(function (x) { return x.url === ex.video; });
+    if (mine) vids.push({ name: 'Mi video', url: ex.video, poster: '' });
+    h += sec('Video de entrada', '<div class="opts">' + vids.map(function (x) { return '<button type="button" class="opt' + ((ex.video || '') === x.url ? ' on' : '') + '" data-vid="' + esc(x.url) + '"><div class="th" style="' + (x.poster ? 'background-image:url(\'' + esc(x.poster) + '\')' : '') + '">' + (x.poster ? '' : '▶') + '</div><span class="n">' + esc(x.name) + '</span></button>'; }).join('') +
+      '</div><div class="inline" style="margin-top:10px"><button class="btn" type="button" id="exVidUp">Subir mi video</button><button class="btn sm" type="button" id="exVidSee">Ver apertura en la vista previa</button><input type="file" id="exVidFile" accept="video/mp4,video/webm" hidden></div><small style="color:var(--mut)">MP4 vertical (9:16), máximo 25 MB.</small>');
+    var bgs = sc.sections.filter(function (s) { return (sc.allowed[s.id] || []).length; });
+    if (bgs.length) h += sec('Fondos', bgs.map(function (s) {
+      return '<div class="field"><label>Fondo de «' + esc(s.label) + '»</label><select data-bg="' + s.id + '"><option value="">Original</option>' + sc.allowed[s.id].map(function (id) { var f = sc.frames.filter(function (x) { return x.id === id; })[0]; return '<option value="' + id + '"' + (ex.bg[s.id] === id ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('') + '</select></div>';
+    }).join(''));
+    var open = [].map.call(box.querySelectorAll('details'), function (d) { return d.open; });
+    box.innerHTML = h;
+    if (open.length) box.querySelectorAll('details').forEach(function (d, i) { d.open = !!open[i]; });
+    box.querySelectorAll('[data-x]').forEach(function (el) { el.addEventListener('input', function () { ex.values[el.getAttribute('data-x')] = el.value; changed(); }); });
+    box.querySelectorAll('[data-bg]').forEach(function (el) { el.addEventListener('change', function () { ex.bg[el.getAttribute('data-bg')] = el.value; changed(); }); });
+    box.querySelectorAll('[data-vid]').forEach(function (b) { b.addEventListener('click', function () { ex.video = b.getAttribute('data-vid'); renderExact(); changed(); }); });
+    box.querySelectorAll('[data-rmimg]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-rmimg'); ex.values[k] = k === 'qr' ? '' : sc.groups.reduce(function (a, g) { return a.concat(g.fields); }, []).filter(function (f) { return f.k === k; })[0].def; renderExact(); changed(); }); });
+    box.querySelectorAll('[data-up]').forEach(function (b) { b.addEventListener('click', function () {
+      if (!guard()) return;
+      var k = b.getAttribute('data-up'), inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+      inp.onchange = function () {
+        var f = inp.files[0]; if (!f) return; var qr = k === 'qr', kind = qr ? 'qr' : 'photo';
+        b.disabled = true; b.textContent = 'Subiendo…';
+        P.resizeImage(f, qr ? 800 : 1100, .9, qr).then(function (r) { return P.upload(r.blob, kind, 'cards/' + S.card.id + '/' + kind, { cid: S.card.id }); })
+          .then(function (url) { ex.values[k] = url; changed(); }).catch(function (e) { P.toast(e.message, true); }).then(renderExact);
+      };
+      inp.click();
+    }); });
+    $('exVidUp').addEventListener('click', function () { if (guard()) $('exVidFile').click(); });
+    $('exVidFile').addEventListener('change', function () {
+      var f = this.files[0]; this.value = ''; if (!f) return;
+      if (f.size > 25 * 1024 * 1024) { P.toast('El video es muy pesado (máximo 25 MB).', true); return; }
+      $('exVidUp').disabled = true; $('exVidUp').textContent = 'Subiendo…';
+      P.upload(f, 'video', 'cards/' + S.card.id + '/video', { cid: S.card.id }).then(function (url) { ex.video = url; changed(); }).catch(function (e) { P.toast(e.message, true); }).then(renderExact);
+    });
+    $('exVidSee').addEventListener('click', function () { save().then(function () { frames.forEach(function (f) { f.el.onload = null; f.el.src = '/c/' + encodeURIComponent(S.card.slug) + '?preview=1&intro=1&t=' + Date.now(); }); if (window.innerWidth <= 980) $('pvOpen').click(); }); });
+  }
+
   /* ---------- Arranque ---------- */
   P.api('GET', '/api/my/card' + Q).then(function (r) {
     S.card = r.card; S.data = r.card.data; S.catalog = r.catalog; S.meta = r.meta; S.role = r.role; S.user = r.user; S.views = r.views; S.blobReady = r.blobReady;
     if (S.role === 'super') { $('adminBar').hidden = false; document.title = 'Editando: ' + S.data.groom + ' y ' + S.data.bride; }
     if (!S.blobReady) { var n = document.createElement('p'); n.className = 'note bad'; n.style.margin = '12px 18px 0'; n.textContent = 'Subir fotos, música y videos todavía no está activado: falta conectar Vercel Blob en el proyecto (Storage → Create → Blob).'; document.querySelector('.wrap').before(n); }
     if (S.card.purgedAt) { var m = document.createElement('p'); m.className = 'note bad'; m.style.margin = '12px 18px 0'; m.textContent = 'Esta invitación ya finalizó y sus archivos fueron borrados.'; document.querySelector('.wrap').before(m); }
-    initExtra(); bindFields(); renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); header();
+    initExtra(); bindFields(); renderPhoto(); renderFrames(); renderFams(); renderColors(); renderGal(); renderPickers(); header(); renderExact();
     regFrame($('pvFrame'));
   }).catch(function (e) { P.toast(e.message, true); $('stChip').textContent = 'Error'; });
 })();
