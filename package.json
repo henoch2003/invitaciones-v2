@@ -1,13 +1,11 @@
 {
-  "name": "invitaciones-boda",
-  "version": "2.0.0",
+  "name": "perfiles-profesionales",
+  "version": "1.0.0",
   "private": true,
-  "description": "Plataforma de invitaciones de boda con paneles para clientes y superadministrador (Vercel + Upstash Redis + Vercel Blob)",
+  "description": "Plataforma de perfiles profesionales (tarjetas digitales) con paneles para clientes y superadministrador (Vercel + Upstash Redis + Vercel Blob)",
   "dependencies": {
     "@upstash/redis": "^1.34.0",
     "@vercel/blob": "^2.0.0"
   },
-  "engines": {
-    "node": ">=20"
-  }
+  "engines": { "node": ">=20" }
 }
