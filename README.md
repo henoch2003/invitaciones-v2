@@ -39,7 +39,7 @@ Todos entran por `/login`.
 
 ## Novedades v2: plantillas y personalización
 
-- **Plantillas listas** (7 incluidas: boda, pedida de mano, 2 de XV, bautizo, 2 de cumpleaños). El cliente las elige en su panel («Usar completa» o «Solo diseño») y luego modifica todo.
+- **Plantillas listas** (ver «Plantillas de diseño exacto» más abajo). El cliente las elige en su panel («Usar completa» o «Solo diseño») y luego modifica todo.
 - **Superadmin → pestaña Plantillas**: ocultar/mostrar, editar nombre/descripción/tipo y crear nuevas desde la tarjeta de cualquier cliente (se copian diseño y textos, nunca sus fotos).
 - **Superadmin → Imágenes al compartir**: galería de imágenes 1200×630 que los clientes pueden elegir para el link (o subir la suya).
 - El cliente puede cambiar: letra de nombres y encabezados (14 tipografías), hasta 4 botones (ubicación, vestimenta, regalos, confirmar), 8 estilos de calendario, páginas extra (encabezado + texto, hasta 6), título/descripción/imagen al compartir y QR de pago.
@@ -67,3 +67,15 @@ Ahora el proyecto tiene más de 100 archivos: sube en dos tandas (1: `api`, `lib
 ## Plantillas bloqueadas
 
 Al usar una plantilla por páginas, la tarjeta queda **bloqueada**: el servidor conserva el fondo, el orden, el tipo de cada página, la paleta, las letras, el reproductor y el calendario de la plantilla. El cliente solo cambia sus datos, fotos y música, y puede **agregar módulos nuevos** (fotos, itinerario, texto…) que sí puede mover o quitar. Para cambiar de diseño debe elegir otra plantilla.
+
+---
+
+## Plantillas de diseño exacto
+
+Incluidas: **Boda clásica verde salvia** (la estándar), **XV castillo azul real**, **XV cuento esmeralda** y **Graduación de inicial**.
+
+- Cada una de las 3 nuevas usa su propio HTML (`lib/templates/exact/`) y su propio formulario (`lib/exact.js`).
+- El cliente cambia: datos y textos, video de entrada, fondos (solo los de la misma plantilla; la graduación tiene uno solo) y, donde existe, foto y QR de pago.
+- No cambia: diseño, letras, colores, orden, dibujos ni música.
+- Los nombres, teléfonos y QR de ejemplo se quitaron: cada cliente pone los suyos.
+- La mesa de regalos de estas 3 es una lista simple dentro del formulario (no usa el administrador de regalos).
