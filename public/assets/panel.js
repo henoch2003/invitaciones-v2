@@ -21,7 +21,7 @@
     t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(tt); tt = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, bad ? 5000 : 2600);
   };
 
-  P.fmtDate = function (ms) { if (!ms) return '—'; var d = new Date(ms); return d.toLocaleDateString('es-EC', { day: '2-digit', month: 'short', year: 'numeric' }); };
+  P.fmtDate = function (ms) { if (!ms) return '—'; var d = new Date(ms); return d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); };
   P.daysLeft = function (ms) { return Math.ceil((ms - Date.now()) / 86400000); };
   P.slug = function (n) { return String(n || 'archivo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'archivo'; };
 
