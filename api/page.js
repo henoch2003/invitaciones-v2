@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
     const data = { card: { id: card.id, slug: card.slug, data: d }, theme, preview };
     if (d.exact) {
       const cv = (cat.video || []).find((x) => x.url === d.exact.video);
-      return html(res, 200, EX.render(d.exact, { meta: meta, tz: d.tz, intro: !(preview && url.searchParams.get('intro') !== '1'), videoPoster: cv ? cv.poster : '' }));
+      return html(res, 200, EX.render(d.exact, { meta: meta, tz: d.tz, intro: !(preview && url.searchParams.get('intro') !== '1'), videoPoster: cv ? cv.poster : '', canvas: d.canvas, preview: preview }));
     }
     const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     html(res, 200, tpl('card').replace('%%META%%', () => meta).replace('%%DATA%%', () => json));

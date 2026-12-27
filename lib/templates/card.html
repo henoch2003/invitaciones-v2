@@ -911,14 +911,14 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
   function renderHome() {
     var d = card.data, t = ymd(), h = '';
     cardEl.classList.toggle('pages', d.layout === 'pages');
-    if (d.layout === 'pages') { $('home').innerHTML = renderPages(); renderDress(); bindHome(); bindPages(); tick(); return; }
-    if (d.blessing) h += '<p class="eyebrow">' + esc(d.blessing) + '</p>';
-    h += '<p class="kicker gold"><span>' + esc(d.kicker) + '</span></p>';
+    if (d.layout === 'pages') { $('home').innerHTML = renderPages(); renderDress(); bindHome(); bindPages(); tick(); if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW); return; }
+    if (d.blessing) h += '<p class="eyebrow" data-ce="field:blessing">' + esc(d.blessing) + '</p>';
+    h += '<p class="kicker gold" data-ce="field:kicker"><span>' + esc(d.kicker) + '</span></p>';
     h += frameHtml(d.photo.url);
     var long = (d.groom + d.bride).length > 16;
     h += '<h1 class="names nf-' + NF + (long ? ' long' : '') + '" aria-label="' + esc(who()) + '"><span>' + esc(d.groom) + '</span>' + (d.bride ? (d.kind === 'boda' ? '<i class="gold">&amp;</i>' : '') + '<span>' + esc(d.bride) + '</span>' : '') + '</h1>';
-    if (d.invite) h += '<p class="invite">' + esc(d.invite) + '</p>';
-    if (d.quote) h += '<p class="quote">' + esc(d.quote) + '</p>';
+    if (d.invite) h += '<p class="invite" data-ce="field:invite">' + esc(d.invite) + '</p>';
+    if (d.quote) h += '<p class="quote" data-ce="field:quote">' + esc(d.quote) + '</p>';
     h += '<div class="date" aria-label="' + esc(DIA[wday()] + ' ' + t.d + ' de ' + MES[t.m] + ' de ' + t.y + ', ' + d.time + ' horas') + '"><span class="month">' + MES[t.m] + '</span><div class="row"><div class="side">' + DIA[wday()].toUpperCase() + '</div><div class="mid">' + t.d + '</div><div class="side time"><small>A LAS</small><b>' + esc(d.time) + ' H</b></div></div><span class="year">' + t.y + '</span></div>';
     var ar0 = actionsRow(); if (ar0) h += '<p class="hint"><span>Toca los botones<br>para interactuar</span></p>' + ar0;
     h += calendarCard();
@@ -937,11 +937,12 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
       }).join('') + '</div></div>';
     }
     (d.extras || []).forEach(function (x) { h += '<div class="box ex">' + (x.title ? '<h3>' + esc(x.title) + '</h3>' : '') + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '</div>'; });
-    h += '<p class="thanks nf-' + NF + '">' + esc(d.thanks) + '</p>';
+    h += '<p class="thanks nf-' + NF + '" data-ce="field:thanks">' + esc(d.thanks) + '</p>';
     $('home').innerHTML = h;
     renderDress();
     bindHome();
     tick();
+    if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW);
   }
 
   function bindHome() {
@@ -1191,5 +1192,6 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
   }
 })();
 </script>
+<script src="/assets/canvas-runtime.js"></script><script>if(window.CanvasRuntime&&window.__CARD__){window.CanvasRuntime.sync((window.__CARD__.card&&window.__CARD__.card.data&&window.__CARD__.card.data.canvas)||{overrides:{},layers:[]},!!window.__CARD__.preview);}</script>
 </body>
 </html>
