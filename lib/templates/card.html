@@ -911,7 +911,7 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
   function renderHome() {
     var d = card.data, t = ymd(), h = '';
     cardEl.classList.toggle('pages', d.layout === 'pages');
-    if (d.layout === 'pages') { $('home').innerHTML = renderPages(); renderDress(); bindHome(); bindPages(); tick(); if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW); return; }
+    if (d.layout === 'pages') { $('home').innerHTML = renderPages(); renderDress(); bindHome(); bindPages(); tick(); if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW, { slug: card.slug, gifts: d.gifts }); return; }
     if (d.blessing) h += '<p class="eyebrow" data-ce="field:blessing">' + esc(d.blessing) + '</p>';
     h += '<p class="kicker gold" data-ce="field:kicker"><span>' + esc(d.kicker) + '</span></p>';
     h += frameHtml(d.photo.url);
@@ -942,7 +942,7 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
     renderDress();
     bindHome();
     tick();
-    if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW);
+    if (window.CanvasRuntime) window.CanvasRuntime.sync(d.canvas, PREVIEW, { slug: card.slug, gifts: d.gifts });
   }
 
   function bindHome() {
@@ -1192,6 +1192,6 @@ html[data-skin="oscuro"] .field > label, html[data-skin="oscuro"] .field > legen
   }
 })();
 </script>
-<script src="/assets/canvas-runtime.js"></script><script>if(window.CanvasRuntime&&window.__CARD__){window.CanvasRuntime.sync((window.__CARD__.card&&window.__CARD__.card.data&&window.__CARD__.card.data.canvas)||{overrides:{},layers:[]},!!window.__CARD__.preview);}</script>
+<script src="/assets/canvas-runtime.js"></script><script>if(window.CanvasRuntime&&window.__CARD__){window.CanvasRuntime.sync((window.__CARD__.card&&window.__CARD__.card.data&&window.__CARD__.card.data.canvas)||{overrides:{},layers:[]},!!window.__CARD__.preview,{slug:window.__CARD__.card&&window.__CARD__.card.slug,gifts:window.__CARD__.card&&window.__CARD__.card.data&&window.__CARD__.card.data.gifts});}</script>
 </body>
 </html>

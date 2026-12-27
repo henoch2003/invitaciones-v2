@@ -27,7 +27,9 @@
     canvas: { overrides: {}, layers: [] },
     selectedKey: null,
     selectedIsLayer: false,
-    editingEl: null
+    editingEl: null,
+    slug: '',
+    gifts: null
   };
 
   var styleEl = null, layerHost = null, snapLine = null, badgeEl = null, quickBar = null, boxEl = null;
@@ -54,7 +56,25 @@
       '.ce-qbar{position:fixed;z-index:9999;display:none;gap:4px;background:#1e293b;padding:4px 6px;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.32);align-items:center}',
       '.ce-qbar button{border:0;background:transparent;color:#f8fafc;font:500 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}',
       '.ce-qbar button:hover{background:rgba(255,255,255,.14)}',
-      '.ce-qbar button.del{color:#fda4af}'
+      '.ce-qbar button.del{color:#fda4af}',
+      '.ce-gfab{position:fixed;left:16px;bottom:18px;z-index:880;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1e293b,#334155);color:#fff;font:600 13.5px/1 system-ui,sans-serif;box-shadow:0 10px 26px rgba(15,23,42,.32);cursor:pointer;transition:transform .15s}',
+      '.ce-gfab:hover{transform:translateY(-2px)}',
+      '.ce-gsec{margin:24px auto 30px;max-width:340px;padding:20px 18px;border-radius:18px;background:rgba(255,255,255,.94);border:1px solid rgba(184,137,45,.35);box-shadow:0 10px 30px rgba(15,23,42,.12);text-align:center;color:#1e293b;font-family:system-ui,sans-serif;position:relative;z-index:20}',
+      '.ce-gsec h3{margin:0 0 6px;font-size:1.15rem;color:#0f172a}',
+      '.ce-gsec p{margin:0 0 12px;font-size:.86rem;color:#475569;line-height:1.45}',
+      '.ce-gsec button{padding:10px 20px;border-radius:999px;border:0;background:linear-gradient(135deg,#b8892d,#d4a442);color:#fff;font:600 13.5px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(184,137,45,.3)}',
+      '.ce-gmod{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif}',
+      '.ce-gmod-in{width:100%;max-width:420px;max-height:86vh;display:flex;flex-direction:column;background:#fff;color:#0f172a;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}',
+      '.ce-gmod-hd{padding:14px 16px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between}',
+      '.ce-gmod-hd b{font-size:1rem}',
+      '.ce-gmod-hd button{border:0;background:#f1f5f9;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem}',
+      '.ce-gmod-bd{padding:14px 16px;overflow-y:auto;flex:1}',
+      '.ce-gcard{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;background:#f8fafc}',
+      '.ce-gcard img{width:54px;height:54px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#e2e8f0}',
+      '.ce-gcard .gi{flex:1;min-width:0;text-align:left}',
+      '.ce-gcard .gi b{display:block;font-size:.9rem;color:#0f172a}',
+      '.ce-gcard .gi small{display:block;font-size:.78rem;color:#64748b;margin-top:2px}',
+      '.ce-gcard .gb{padding:7px 12px;border-radius:8px;border:0;background:#4f46e5;color:#fff;font-size:.78rem;font-weight:600;cursor:pointer;flex-shrink:0}'
     ].join('');
     document.head.appendChild(styleEl);
   }
@@ -554,6 +574,10 @@
         select(m.id, true);
         var target = findSelectedEl();
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (m.type === 'studio-gifts') {
+        state.gifts = m.gifts || null;
+        if (m.slug) state.slug = m.slug;
+        renderGiftWidget();
       } else if (m.type === 'studio-reset-all') {
         state.canvas = { overrides: {}, layers: [] };
         deselect(); applyCanvas(); emitCanvasChange();
@@ -561,14 +585,99 @@
     });
   }
 
+
+  /* ---------- Módulo Universal Insertable: Mesa de Regalos ---------- */
+  var giftFabEl = null, giftSecEl = null, giftModEl = null;
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function openGiftModal() {
+    if (giftModEl) giftModEl.remove();
+    var g = state.gifts || {};
+    giftModEl = document.createElement('div');
+    giftModEl.className = 'ce-gmod';
+    giftModEl.innerHTML = '<div class="ce-gmod-in"><div class="ce-gmod-hd"><b>🎁 ' + escH(g.widgetLabel || 'Mesa de regalos') + '</b><button type="button" id="ceGClose">✕</button></div><div class="ce-gmod-bd" id="ceGBody"><p style="color:#64748b;font-size:.86rem;text-align:center">Cargando regalos…</p></div></div>';
+    document.body.appendChild(giftModEl);
+    giftModEl.addEventListener('click', function (e) { if (e.target === giftModEl) { giftModEl.remove(); giftModEl = null; } });
+    giftModEl.querySelector('#ceGClose').onclick = function () { giftModEl.remove(); giftModEl = null; };
+    loadGiftList();
+  }
+
+  function loadGiftList() {
+    var bd = giftModEl && giftModEl.querySelector('#ceGBody');
+    if (!bd) return;
+    var g = state.gifts || {};
+    var topHtml = '';
+    if (g.note) topHtml += '<p style="margin:0 0 12px;font-size:.86rem;color:#475569;text-align:center">' + escH(g.note) + '</p>';
+    if (g.qrUrl) topHtml += '<div style="text-align:center;margin-bottom:14px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px"><img src="' + escH(g.qrUrl) + '" alt="QR" style="width:150px;max-width:100%;border-radius:10px;display:block;margin:0 auto">' + (g.qrNote ? '<small style="display:block;margin-top:6px;color:#475569;font-size:.8rem">' + escH(g.qrNote) + '</small>' : '') + '</div>';
+    if (!state.slug) { bd.innerHTML = topHtml + '<p style="text-align:center;color:#64748b;font-size:.85rem">Guarda la tarjeta para ver la lista de regalos.</p>'; return; }
+    fetch('/api/gifts?c=' + encodeURIComponent(state.slug)).then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d && d.gifts) || [];
+      if (!list.length) {
+        bd.innerHTML = topHtml + '<p style="text-align:center;color:#64748b;font-size:.85rem;padding:12px 0">Aún no hay regalos en la lista. Agrégalos desde «Administrar lista de regalos» en el panel.</p>';
+        return;
+      }
+      bd.innerHTML = topHtml + '<div id="ceGMsg" style="font-size:.84rem;margin-bottom:10px;text-align:center;font-weight:600"></div>' + list.map(function (it) {
+        var img = it.image ? '<img src="' + escH(it.image) + '" alt="">' : '<div style="width:54px;height:54px;border-radius:10px;background:#eef2ff;display:grid;place-items:center;font-size:1.4rem;flex-shrink:0">🎁</div>';
+        return '<div class="ce-gcard">' + img + '<div class="gi"><b>' + escH(it.title) + '</b>' + (it.note ? '<small>' + escH(it.note) + '</small>' : '') + (it.url ? '<a href="' + escH(it.url) + '" target="_blank" rel="noopener" style="font-size:.76rem;color:#4f46e5">Ver referencia ↗</a>' : '') + '</div><button type="button" class="gb" data-claim="' + it.id + '" data-title="' + escH(it.title) + '">Elegir</button></div>';
+      }).join('');
+      bd.querySelectorAll('[data-claim]').forEach(function (b) {
+        b.onclick = function () {
+          if (state.preview) { bd.querySelector('#ceGMsg').style.color = '#d97706'; bd.querySelector('#ceGMsg').textContent = 'Vista previa: los invitados confirmarán su regalo aquí.'; return; }
+          var nm = prompt('Escribe tu nombre y apellido para apartar «' + b.getAttribute('data-title') + '»:');
+          if (!nm || nm.trim().length < 2) return;
+          b.disabled = true; b.textContent = '…';
+          fetch('/api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: state.slug, id: +b.getAttribute('data-claim'), name: nm.trim() }) })
+            .then(function (r) { return r.json().then(function (x) { return { ok: r.ok, x: x }; }); })
+            .then(function (res) {
+              var msg = bd.querySelector('#ceGMsg');
+              msg.style.color = res.ok ? '#059669' : '#e11d48';
+              msg.textContent = res.ok ? '¡Gracias! Anotamos tu regalo: ' + b.getAttribute('data-title') : (res.x.error || 'No se pudo guardar');
+              b.disabled = false; b.textContent = 'Elegir';
+            }).catch(function () { b.disabled = false; b.textContent = 'Elegir'; });
+        };
+      });
+    }).catch(function () { bd.innerHTML = topHtml + '<p style="text-align:center;color:#e11d48;font-size:.84rem">No se pudo cargar la mesa de regalos.</p>'; });
+  }
+
+  function renderGiftWidget() {
+    if (giftFabEl) { giftFabEl.remove(); giftFabEl = null; }
+    if (giftSecEl) { giftSecEl.remove(); giftSecEl = null; }
+    var g = state.gifts;
+    if (!g || !g.widget) return;
+    ensureStyles();
+    var lbl = g.widgetLabel || 'Mesa de regalos';
+    if (g.widgetStyle === 'section') {
+      var root = getCardRoot() || document.body;
+      giftSecEl = document.createElement('div');
+      giftSecEl.className = 'ce-gsec';
+      giftSecEl.innerHTML = '<h3>🎁 ' + escH(lbl) + '</h3>' + (g.note ? '<p>' + escH(g.note) + '</p>' : '') +
+        (g.qrUrl ? '<img src="' + escH(g.qrUrl) + '" alt="QR" style="width:120px;border-radius:10px;margin:0 auto 10px;display:block">' : '') +
+        '<button type="button">Ver mesa de regalos</button>';
+      giftSecEl.querySelector('button').onclick = openGiftModal;
+      root.appendChild(giftSecEl);
+    } else {
+      giftFabEl = document.createElement('button');
+      giftFabEl.type = 'button';
+      giftFabEl.className = 'ce-gfab';
+      giftFabEl.innerHTML = '<span>🎁</span><span>' + escH(lbl) + '</span>';
+      giftFabEl.onclick = openGiftModal;
+      document.body.appendChild(giftFabEl);
+    }
+  }
+
   window.CanvasRuntime = {
-    sync: function (canvas, preview) {
+    sync: function (canvas, preview, extra) {
       state.canvas = canvas || { overrides: {}, layers: [] };
+      if (extra) {
+        if (extra.slug) state.slug = extra.slug;
+        if (extra.gifts !== undefined) state.gifts = extra.gifts;
+      }
       if (preview && !state.preview) {
         state.preview = true;
         bindCanvasEvents();
       }
       applyCanvas();
+      renderGiftWidget();
     }
   };
 
@@ -577,12 +686,15 @@
     state.isExact = !!window.__CANVAS_INIT__.isExact;
     state.canvas = window.__CANVAS_INIT__.canvas || { overrides: {}, layers: [] };
     state.preview = !!window.__CANVAS_INIT__.preview;
+    state.slug = window.__CANVAS_INIT__.slug || '';
+    state.gifts = window.__CANVAS_INIT__.gifts || null;
     var boot = function () {
       if (state.preview) {
         bindCanvasEvents();
         notifyParent('ready');
       }
       applyCanvas();
+      renderGiftWidget();
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

@@ -441,17 +441,24 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
           </div>
         </div></details>
 
-        <details class="sec"><summary>7 · Mesa de regalos y QR</summary><div class="in">
-          <div class="field"><label for="f_ug">Botón «Mesa de regalos»</label><select id="f_ug" data-p="ui.gifts"><option value="button">Mostrar</option><option value="off">No mostrar</option></select></div>
-          <div class="field"><label for="f_gn">Mensaje</label><textarea id="f_gn" data-p="gifts.note" rows="2" maxlength="200"></textarea></div>
-          <div class="field"><label>Código QR de pago (Yape / Plin / Banco)</label>
-            <div class="inline"><button class="btn sm" id="qrUp" type="button">Subir QR</button><button class="btn sm bad" id="qrDel" type="button" hidden>Quitar</button><input type="file" id="qrFile" accept="image/*" hidden></div>
-            <img id="qrPrev" alt="QR" hidden style="width:105px;margin-top:8px;border-radius:8px;border:1px solid var(--line)">
-          </div>
-          <div class="field"><label for="f_qn">Texto bajo el QR</label><input id="f_qn" type="text" data-p="gifts.qrNote" maxlength="120"></div>
-          <button class="btn pri sm" id="giftsBtn" type="button" style="width:100%">🎁 Administrar lista de regalos</button>
-        </div></details>
       </div>
+
+      <details class="sec" id="secUniversalGifts" style="margin-top:10px;border-color:#c7d2fe"><summary>🎁 Insertar Mesa de Regalos (en cualquier modelo)</summary><div class="in">
+        <p class="note" style="margin-bottom:10px">Activa esta opción para insertar tu <b>Mesa de regalos interactiva + QR</b> en <b>cualquier plantilla</b> (clásica, exacta o código HTML puro).</p>
+        <label class="switch" style="margin-bottom:10px"><input type="checkbox" id="f_gw" data-p="gifts.widget"> Insertar módulo de Mesa de Regalos</label>
+        <div class="row">
+          <div class="field"><label for="f_gws">Cómo insertarlo</label><select id="f_gws" data-p="gifts.widgetStyle"><option value="fab">Botón flotante elegante</option><option value="section">Sección al final de la tarjeta</option></select></div>
+          <div class="field"><label for="f_gwl">Texto del botón</label><input id="f_gwl" type="text" data-p="gifts.widgetLabel" maxlength="40" placeholder="Mesa de regalos"></div>
+        </div>
+        <div class="field" id="stdGiftUiRow"><label for="f_ug">Botón clásico (solo plantilla estándar)</label><select id="f_ug" data-p="ui.gifts"><option value="button">Mostrar</option><option value="off">No mostrar</option></select></div>
+        <div class="field"><label for="f_gn">Mensaje de bienvenida</label><textarea id="f_gn" data-p="gifts.note" rows="2" maxlength="200"></textarea></div>
+        <div class="field"><label>Código QR de pago (Yape / Plin / Banco)</label>
+          <div class="inline"><button class="btn sm" id="qrUp" type="button">Subir QR</button><button class="btn sm bad" id="qrDel" type="button" hidden>Quitar</button><input type="file" id="qrFile" accept="image/*" hidden></div>
+          <img id="qrPrev" alt="QR" hidden style="width:105px;margin-top:8px;border-radius:8px;border:1px solid var(--line)">
+        </div>
+        <div class="field"><label for="f_qn">Texto bajo el QR</label><input id="f_qn" type="text" data-p="gifts.qrNote" maxlength="120"></div>
+        <button class="btn pri sm" id="giftsBtn" type="button" style="width:100%">🎁 Administrar lista de regalos y ver quién eligió</button>
+      </div></details>
     </div>
 
     <!-- TAB: TEXTO (CANVA LAYERS) -->
@@ -738,9 +745,10 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     frames.forEach(function (f) { if (f.ready && f.el.contentWindow) f.el.contentWindow.postMessage(msg, location.origin); });
   }
   function push() {
-    if (!S.data.exact) postToFrames({ type: 'card', card: { id: S.card.id, slug: S.card.slug, data: S.data }, theme: theme() });
+    if (!S.data.exact && !S.data.customTpl) postToFrames({ type: 'card', card: { id: S.card.id, slug: S.card.slug, data: S.data }, theme: theme() });
     postToFrames({ type: 'studio-canvas', canvas: ensureCanvas() });
     postToFrames({ type: 'studio-mode', mode: S.data.editMode || 'canvas' });
+    postToFrames({ type: 'studio-gifts', slug: S.card.slug, gifts: S.data.gifts });
   }
   function regFrame(el) { var f = { el: el, ready: false }; frames.push(f); el.src = '/c/' + encodeURIComponent(S.card.slug) + '?preview=1'; return f; }
 
@@ -878,7 +886,7 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
   /* ---------- Guardado automático ---------- */
   function changed(isCanvasOnly) {
     dirty = true;
-    if (S.data.exact && !isCanvasOnly) exactTextDirty = true;
+    if ((S.data.exact || S.data.customTpl) && !isCanvasOnly) exactTextDirty = true;
     $('saved').textContent = 'Sin guardar…';
     if (!isCanvasOnly) push();
     clearTimeout(saveT);
@@ -901,7 +909,7 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     $('saved').innerHTML = '<span class="spin"></span> Guardando…';
     return P.api('PUT', '/api/my/card' + Q, { data: S.data }).then(function (r) {
       S.card = r.card; $('saved').textContent = dirty ? 'Sin guardar…' : 'Guardado ✓'; header();
-      if (S.data.exact && needReload) reloadExact();
+      if ((S.data.exact || S.data.customTpl) && needReload) reloadExact();
     }).catch(function (e) { dirty = true; $('saved').textContent = 'Error al guardar'; P.toast(e.message, true); })
       .then(function () { saving = false; });
   }
@@ -1155,7 +1163,7 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     var list = (S.catalog.template || []).filter(function (t) { return !t.hidden; });
     $('tpls').innerHTML = list.length ? list.map(function (t) {
       return '<div class="opt' + (S.data.tplId === t.id ? ' on' : '') + '" style="cursor:default;padding:8px"><div class="th" style="aspect-ratio:9/14;background:#e2e8f0 center/cover url(\'' + esc(t.thumb || '') + '\')"></div><span class="n">' + esc(t.name) + '</span>' +
-        '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px"><button class="btn xs pri" type="button" data-t="' + esc(t.id) + '" data-m="all">Usar plantilla</button><button class="btn xs" type="button"' + (t.exact ? ' hidden' : '') + ' data-t="' + esc(t.id) + '" data-m="design">Solo diseño</button></div></div>';
+        '<div style="display:flex;flex-direction:column;gap:4px;margin-top:6px"><button class="btn xs pri" type="button" data-t="' + esc(t.id) + '" data-m="all">Usar plantilla</button><button class="btn xs" type="button"' + ((t.exact || t.isCustomHtml) ? ' hidden' : '') + ' data-t="' + esc(t.id) + '" data-m="design">Solo diseño</button></div></div>';
     }).join('') : '<p class="note">Aún no hay plantillas disponibles.</p>';
     $('tpls').querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () {
       var all = b.getAttribute('data-m') === 'all';
@@ -1269,9 +1277,31 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
 
   /* ---------- Formulario de plantillas exactas ---------- */
   function renderExact() {
-    var ex = S.data.exact, box = $('exForm');
-    $('stdData').hidden = !!ex;
-    $('viewTabs').style.display = ex ? 'none' : '';
+    var ex = S.data.exact, ct = S.data.customTpl, box = $('exForm');
+    $('stdData').hidden = !!(ex || ct); if ($('stdGiftUiRow')) $('stdGiftUiRow').hidden = !!(ex || ct);
+    $('viewTabs').style.display = (ex || ct) ? 'none' : '';
+    if (ct && !ex) {
+      var tpl = (S.catalog.template || []).filter(function (t) { return t.id === ct.id; })[0] || {};
+      var fields = Array.isArray(tpl.fields) ? tpl.fields : [];
+      var ch = '<p class="note" style="margin-bottom:12px">💻 <b>' + esc(tpl.name || 'Plantilla HTML') + '</b>: ' +
+        (fields.length ? 'actualiza los datos abajo o usa <b>Editor Canva</b> arriba para mover y editar cualquier texto.' : 'esta plantilla es de código libre. Activa <b>Editor Canva</b> arriba y haz clic o doble clic sobre cualquier texto para editarlo y moverlo.') + '</p>';
+      if (fields.length) {
+        ch += '<details class="sec" open><summary>Campos de la plantilla</summary><div class="in">' + fields.map(function (k) {
+          var v = (ct.values && ct.values[k]) || '';
+          var lbl = k.replace(/[_-]+/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
+          return '<div class="field"><label for="ct_' + esc(k) + '">' + esc(lbl) + '</label><input type="text" id="ct_' + esc(k) + '" data-ct="' + esc(k) + '" value="' + esc(v) + '" placeholder="' + esc(lbl) + '"></div>';
+        }).join('') + '</div></details>';
+      }
+      box.innerHTML = ch;
+      box.querySelectorAll('[data-ct]').forEach(function (el) {
+        el.addEventListener('input', function () {
+          if (!ct.values) ct.values = {};
+          ct.values[el.getAttribute('data-ct')] = el.value;
+          changed();
+        });
+      });
+      return;
+    }
     if (!ex) { box.innerHTML = ''; return; }
     var sc = S.meta.exact[ex.id], n = 0;
     function sec(title, inner, open) { return '<details class="sec"' + (open ? ' open' : '') + '><summary>' + (++n) + ' · ' + esc(title) + '</summary><div class="in">' + inner + '</div></details>'; }

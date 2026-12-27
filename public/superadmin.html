@@ -244,7 +244,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
     palette: 'Cuatro colores: oscuro (títulos y botones), medio (detalles), dorado (acentos) y texto.',
     frame: 'PNG con fondo transparente (el centro vacío) que se coloca sobre la foto de los novios. Además de los marcos incluidos, puedes subir los tuyos.',
     music: 'Canciones para que los clientes elijan. Ellos también pueden subir la suya.',
-    template: 'Diseños listos que los clientes eligen y luego modifican. Para crear una nueva: deja una tarjeta de cliente como quieras (sin datos personales) y guárdala aquí como plantilla. Se copian colores, fondo, letras, textos y ajustes; no sus fotos ni archivos.',
+    template: 'Diseños listos para tus clientes. Puedes subir nuevas plantillas en código HTML puro (sin tocar el servidor ni arriesgar lo que ya funciona) o copiar una tarjeta de cliente existente.',
     pagebg: 'Imagen de fondo para UNA página de la invitación (portada, frase, invitación, etc.). Se estira a todo el ancho; indica cuánto espacio libre dejar arriba/abajo/lados para que el texto no tape los adornos y si el fondo es oscuro o claro.',
     swatch: 'Colores con nombre que los clientes eligen para decir qué ropa usar (verde salvia, terracota…). También pueden crear uno propio.',
     ogimage: 'Imágenes (1200×630 px, horizontales) que acompañan al link cuando se comparte por WhatsApp. Los clientes eligen una o suben la suya.'
@@ -255,7 +255,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
     else if (t === 'background') h += '<div class="th" style="background-image:url(' + esc(it.url) + ')"></div>';
     else if (t === 'frame') h += it.url ? '<div class="th sq" style="background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th sq" style="font-size:1rem">Marco en código</div>';
     else if (t === 'palette') h += '<div class="dots">' + [it.dark, it.mid, it.gold, it.ink].map(function (c) { return '<i style="background:' + esc(c) + '"></i>'; }).join('') + '</div>';
-    else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : '🖼') + '</div><small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
+    else if (t === 'template') h += '<div class="th" style="aspect-ratio:9/14;background-image:url(' + esc(it.thumb || '') + ')">' + (it.thumb ? '' : (it.isCustomHtml || it.customHtml ? '💻' : '🖼')) + '</div>' + (it.isCustomHtml || it.customHtml ? '<span class="chip pri" style="margin-bottom:4px">HTML puro</span> ' : '') + '<small style="color:var(--mut)">' + esc(it.kind || '') + ' · ' + esc(it.desc || '') + '</small>';
     else if (t === 'pagebg') h += it.url ? '<div class="th" style="aspect-ratio:1/' + (it.ar || 1.5) + ';max-height:220px;background-size:100% 100%;background-image:url(' + esc(it.url) + ')"></div>' : '<div class="th" style="min-height:60px;background:' + esc(it.css || '#eee') + '"></div>';
     else if (t === 'swatch') h += '<div class="th sq" style="background:' + esc(it.hex) + ';min-height:54px"></div>';
     else if (t === 'ogimage') h += '<div class="th" style="aspect-ratio:1200/630;background-image:url(' + esc(it.url) + ')"></div>';
@@ -297,10 +297,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
     var f = '<h2>' + title + '</h2><div class="field"><label for="aN">Nombre</label><input type="text" id="aN" maxlength="60" placeholder="Ej: ' + ({ video: 'Sobre dorado', background: 'Rosas blancas', palette: 'Verde y oro', frame: 'Óvalo floral', music: 'Vals clásico', pagebg: 'Jardín · portada', template: 'XV · Rosa y dorado', ogimage: 'Boda · Flores' }[t]) + '"></div>';
     if (t === 'swatch') f += '<div class="field"><label>Color</label><input type="color" id="aH" value="#8f9f83"></div>';
     else if (t === 'template') {
-      f += '<div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label for="aK">Tipo de evento</label><select id="aK"><option value="boda">Boda</option><option value="xv">XV años</option><option value="bautizo">Bautizo</option><option value="cumple">Cumpleaños</option><option value="otro">Otro</option></select></div>' +
-        '<div class="field"><label for="aD">Descripción corta</label><input type="text" id="aD" maxlength="160"></div>' +
-        '<div class="field"><label for="aF">Miniatura (opcional, imagen vertical)</label><input type="file" id="aF" accept="image/*"></div>';
+      f += '<div class="inline" style="margin-bottom:12px"><button type="button" class="btn sm pri" id="tmHtml">💻 Código HTML puro</button><button type="button" class="btn sm" id="tmCard">📋 Desde tarjeta de cliente</button></div>' +
+        '<div id="tplHtmlBox">' +
+          '<div class="note" style="margin-bottom:10px">Sube un archivo <b>.html</b> o pega tu código completo (HTML + CSS + JS). Se guarda aislado en la base de datos sin tocar el servidor. Usa <code>{{nombre}}</code>, <code>{{fecha}}</code>, etc. si deseas campos editables en formulario (además del editor Canva).</div>' +
+          '<div class="inline" style="margin-bottom:8px"><button type="button" class="btn sm" id="aHtmlUp">📂 Cargar archivo .html</button><button type="button" class="btn sm" id="aHtmlPv">👁 Probar vista previa</button><input type="file" id="aHtmlFile" accept=".html,.htm,text/html" hidden></div>' +
+          '<div class="field"><label for="aHtml">Código HTML de la plantilla</label><textarea id="aHtml" rows="8" style="font-family:ui-monospace,monospace;font-size:.8rem" placeholder="<!DOCTYPE html>\n<html>...</html>"></textarea><small id="aHtmlFields">Campos {{...}} detectados: ninguno (editable 100% en Modo Canva)</small></div>' +
+        '</div>' +
+        '<div id="tplCardBox" hidden><div class="field"><label for="aC">Tarjeta de origen</label><select id="aC">' + S.clients.map(function (c) { return '<option value="' + esc(c.card.id) + '">' + esc(c.name) + ' (' + esc(c.card.slug) + ')</option>'; }).join('') + '</select></div></div>' +
+        '<div class="row"><div class="field"><label for="aK">Tipo de evento</label><select id="aK"><option value="boda">Boda</option><option value="xv">XV años</option><option value="bautizo">Bautizo</option><option value="cumple">Cumpleaños</option><option value="otro">Otro</option></select></div>' +
+        '<div class="field"><label for="aF">Miniatura (opcional)</label><input type="file" id="aF" accept="image/*"></div></div>' +
+        '<div class="field"><label for="aD">Descripción corta</label><input type="text" id="aD" maxlength="160" placeholder="Ej: Boda floral dorada con animaciones"></div>';
     } else if (t === 'palette') {
       f += '<div class="row">' + [['dark', 'Oscuro', '#50614a'], ['mid', 'Medio', '#7a8c6e'], ['gold', 'Dorado', '#a47c2c'], ['ink', 'Texto', '#4b4a3b']].map(function (c) { return '<div class="field"><label>' + c[1] + '</label><input type="color" id="c_' + c[0] + '" value="' + c[2] + '"></div>'; }).join('') + '</div>' +
         '<div class="note" style="margin-bottom:8px">Se verá así en los botones y títulos: <b id="pvT" style="font-family:Cormorant Garamond,serif;font-size:1.3rem">Carlos y Alva</b></div>';
@@ -331,6 +337,28 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
     }
     if (t === 'pagebg') pgBind('a');
     if (t === 'frame') $('aI').oninput = function () { $('aIv').textContent = $('aI').value; };
+    var tplMode = 'html';
+    if (t === 'template') {
+      var detectF = function () {
+        var m = ($('aHtml').value || '').match(/\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g) || [];
+        var uniq = []; m.forEach(function (x) { var k = x.replace(/[{}]/g, '').trim(); if (uniq.indexOf(k) < 0) uniq.push(k); });
+        $('aHtmlFields').textContent = uniq.length ? 'Campos detectados para el formulario: ' + uniq.join(', ') : 'Campos {{...}} detectados: ninguno (editable 100% en Modo Canva)';
+      };
+      $('tmHtml').onclick = function () { tplMode = 'html'; $('tplHtmlBox').hidden = false; $('tplCardBox').hidden = true; $('tmHtml').className = 'btn sm pri'; $('tmCard').className = 'btn sm'; };
+      $('tmCard').onclick = function () { tplMode = 'card'; $('tplHtmlBox').hidden = true; $('tplCardBox').hidden = false; $('tmCard').className = 'btn sm pri'; $('tmHtml').className = 'btn sm'; };
+      $('aHtml').oninput = detectF;
+      $('aHtmlUp').onclick = function () { $('aHtmlFile').click(); };
+      $('aHtmlFile').onchange = function () {
+        var f = this.files[0]; if (!f) return;
+        if (!$('aN').value.trim()) $('aN').value = f.name.replace(/\.html?$/i, '').slice(0, 60);
+        var rd = new FileReader(); rd.onload = function () { $('aHtml').value = String(rd.result || ''); detectF(); }; rd.readAsText(f);
+      };
+      $('aHtmlPv').onclick = function () {
+        var code = $('aHtml').value.trim(); if (!code) { P.toast('Pega o carga el HTML primero', true); return; }
+        var w = window.open('', '_blank', 'width=430,height=780');
+        if (w) { w.document.open(); w.document.write(code); w.document.close(); }
+      };
+    }
     $('aOk').onclick = function () {
       run($('aOk'), function () {
         var name = $('aN').value.trim(); if (!name) throw new Error('Ponle un nombre');
@@ -338,7 +366,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
         if (t === 'palette') { ['dark', 'mid', 'gold', 'ink'].forEach(function (k) { body[k] = $('c_' + k).value; }); return P.api('POST', '/api/sa/catalog', body).then(done); }
         if (t === 'swatch') { body.hex = $('aH').value; return P.api('POST', '/api/sa/catalog', body).then(done); }
         if (t === 'template') {
-          body.fromCard = $('aC').value; body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
+          if (tplMode === 'html') {
+            var code = $('aHtml').value.trim();
+            if (!code) throw new Error('Pega o carga el código HTML de la plantilla');
+            body.customHtml = code;
+          } else {
+            body.fromCard = $('aC').value;
+          }
+          body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
           var tp = tf ? P.resizeImage(tf, 400, 0.8).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'thumb', 'catalog/thumb'); }).then(function (u) { body.thumb = u; }) : Promise.resolve();
           return tp.then(function () { return P.api('POST', '/api/sa/catalog', body); }).then(done);
         }
@@ -364,11 +399,17 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
   }
 
   function editTpl(it) {
-    modal('<h2>Editar plantilla</h2><div class="field"><label for="tN">Nombre</label><input id="tN" maxlength="60" value="' + esc(it.name) + '"></div><div class="field"><label for="tD">Descripción</label><input id="tD" maxlength="160" value="' + esc(it.desc || '') + '"></div>' +
+    var hasHtml = !!(it.customHtml || it.isCustomHtml);
+    modal('<h2>Editar plantilla' + (hasHtml ? ' (HTML puro)' : '') + '</h2><div class="field"><label for="tN">Nombre</label><input id="tN" maxlength="60" value="' + esc(it.name) + '"></div><div class="field"><label for="tD">Descripción</label><input id="tD" maxlength="160" value="' + esc(it.desc || '') + '"></div>' +
       '<div class="field"><label for="tK">Tipo</label><select id="tK">' + ['boda', 'xv', 'bautizo', 'cumple', 'otro'].map(function (k) { return '<option' + (k === it.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+      (hasHtml ? '<div class="field"><label for="tHtml">Código HTML</label><textarea id="tHtml" rows="10" style="font-family:ui-monospace,monospace;font-size:.8rem">' + esc(it.customHtml || '') + '</textarea></div>' : '') +
       '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
     $('tX').onclick = closeModal;
-    $('tOk').onclick = function () { run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, { name: $('tN').value, desc: $('tD').value, kind: $('tK').value }).then(function () { closeModal(); return loadCat().then(render); }); }); };
+    $('tOk').onclick = function () {
+      var payload = { name: $('tN').value, desc: $('tD').value, kind: $('tK').value };
+      if (hasHtml) payload.customHtml = $('tHtml').value;
+      run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, payload).then(function () { closeModal(); return loadCat().then(render); }); });
+    };
   }
   function PGF(it) {
     var v = function (k, d) { return it[k] != null ? it[k] : d; };

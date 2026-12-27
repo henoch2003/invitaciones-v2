@@ -74,9 +74,26 @@ module.exports = async (req, res) => {
       `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">`,
     ].join('\n');
     const data = { card: { id: card.id, slug: card.slug, data: d }, theme, preview };
+    if (d.customTpl && d.customTpl.id) {
+      const ct = (cat.template || []).find((x) => x.id === d.customTpl.id && x.customHtml);
+      if (ct) {
+        const vals = d.customTpl.values || {};
+        let out = ct.customHtml.replace(/\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g, (m, k) => {
+          const v = vals[k];
+          return v != null && v !== '' ? esc(v).replace(/\n/g, '<br>') : m;
+        });
+        const cJson = JSON.stringify({ canvas: d.canvas || { overrides: {}, layers: [] }, preview: !!preview, isCustom: true, slug: card.slug, gifts: d.gifts }).replace(/</g, '\\u003c');
+        const boot = `<link rel="stylesheet" href="/assets/fonts.css"><script>window.__CANVAS_INIT__=${cJson};</script><script src="/assets/canvas-runtime.js"></script>`;
+        if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => meta + '\n</head>');
+        else out = meta + '\n' + out;
+        if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => boot + '\n</body>');
+        else out += boot;
+        return html(res, 200, out);
+      }
+    }
     if (d.exact) {
       const cv = (cat.video || []).find((x) => x.url === d.exact.video);
-      return html(res, 200, EX.render(d.exact, { meta: meta, tz: d.tz, intro: !(preview && url.searchParams.get('intro') !== '1'), videoPoster: cv ? cv.poster : '', canvas: d.canvas, preview: preview }));
+      return html(res, 200, EX.render(d.exact, { meta: meta, tz: d.tz, intro: !(preview && url.searchParams.get('intro') !== '1'), videoPoster: cv ? cv.poster : '', canvas: d.canvas, preview: preview, slug: card.slug, gifts: d.gifts }));
     }
     const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     html(res, 200, tpl('card').replace('%%META%%', () => meta).replace('%%DATA%%', () => json));
