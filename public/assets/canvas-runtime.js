@@ -121,15 +121,19 @@
     }
   }
 
+  var BLOCK_SEL = 'img.couple, .count, .acts, .pl, .cal, .rib, .crest, .photo-wrap';
+  function isBlockObj(el) { return !!(el && el.matches && el.matches(BLOCK_SEL)); }
+
   function tagEditableElements() {
     var root = getCardRoot();
     if (!root) return;
-    var candidates = root.querySelectorAll('h1, h2, h3, p, .eyebrow, .kicker, .names, .invite, .quote, .thanks, .date, .fam-title, .label, .tx, .sc');
+    var candidates = root.querySelectorAll(BLOCK_SEL + ', h1, h2, h3, p, .eyebrow, .kicker, .names, .invite, .quote, .thanks, .date, .fam-title, .label, .tx, .sc');
     var idx = 0;
     candidates.forEach(function (el) {
-      if (el.closest('.ce-layer-host') || el.closest('button') || el.closest('form') || el.closest('a') || el.closest('.actions')) return;
+      if (el.closest('.ce-layer-host') || el.closest('.ce-gsec') || el.closest('.ce-gmod')) return;
+      if (!isBlockObj(el) && (el.closest('button') || el.closest('form') || el.closest('a') || el.closest('.actions') || el.closest('.acts') || el.closest('.pl') || el.closest('.cal'))) return;
       if (el.closest('[data-ce]') && el.closest('[data-ce]') !== el) return;
-      if (!el.textContent || !el.textContent.trim()) return;
+      if (!isBlockObj(el) && (!el.textContent || !el.textContent.trim())) return;
       if (!el.getAttribute('data-ce')) {
         el.setAttribute('data-ce', 'el-' + idx);
       }
@@ -139,8 +143,10 @@
 
   function applyOverrideToEl(el, ov) {
     if (!ov) {
-      if (el.dataset.ceOrigTransform !== undefined) el.style.transform = el.dataset.ceOrigTransform;
-      else el.style.transform = '';
+      el.style.display = '';
+      el.style.translate = '';
+      el.style.rotate = '';
+      el.style.scale = '';
       el.style.fontSize = '';
       el.style.color = '';
       el.style.backgroundColor = '';
@@ -150,17 +156,28 @@
       el.style.fontStyle = '';
       el.style.letterSpacing = '';
       el.style.opacity = '';
-      el.style.position = '';
-      el.style.zIndex = '';
+      if (el.dataset.cePosAdded === '1') { el.style.position = ''; delete el.dataset.cePosAdded; }
+      if (el.dataset.ceZAdded === '1') { el.style.zIndex = ''; delete el.dataset.ceZAdded; }
       return;
     }
-    if (el.dataset.ceOrigTransform === undefined) el.dataset.ceOrigTransform = el.style.transform || '';
-    var parts = [];
-    if (ov.x || ov.y) parts.push('translate(' + (ov.x || 0) + 'px,' + (ov.y || 0) + 'px)');
-    if (ov.rotate) parts.push('rotate(' + ov.rotate + 'deg)');
-    if (ov.scale && ov.scale !== 1) parts.push('scale(' + ov.scale + ')');
-    el.style.transform = parts.join(' ');
-    if (ov.x || ov.y || ov.rotate) { el.style.position = 'relative'; el.style.zIndex = '12'; }
+    if (ov.hidden) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = '';
+    el.style.translate = (ov.x || ov.y) ? ((ov.x || 0) + 'px ' + (ov.y || 0) + 'px') : '';
+    el.style.rotate = ov.rotate ? (ov.rotate + 'deg') : '';
+    el.style.scale = (ov.scale && ov.scale !== 1) ? String(ov.scale) : '';
+    if (ov.x || ov.y || ov.rotate) {
+      if (getComputedStyle(el).position === 'static') {
+        el.style.position = 'relative';
+        el.dataset.cePosAdded = '1';
+      }
+      if (!el.style.zIndex) { el.style.zIndex = '12'; el.dataset.ceZAdded = '1'; }
+    } else {
+      if (el.dataset.cePosAdded === '1') { el.style.position = ''; delete el.dataset.cePosAdded; }
+      if (el.dataset.ceZAdded === '1') { el.style.zIndex = ''; delete el.dataset.ceZAdded; }
+    }
     el.style.fontSize = ov.fontSize ? ov.fontSize + 'px' : '';
     el.style.color = ov.color || '';
     el.style.backgroundColor = ov.bgColor || '';
@@ -170,7 +187,7 @@
     el.style.fontStyle = ov.fontStyle || '';
     el.style.letterSpacing = ov.letterSpacing != null && ov.letterSpacing !== 0 ? ov.letterSpacing + 'px' : '';
     el.style.opacity = ov.opacity != null && ov.opacity < 1 ? String(ov.opacity) : '';
-    if (typeof ov.text === 'string' && ov.text.length && state.editingEl !== el) {
+    if (typeof ov.text === 'string' && ov.text.length && state.editingEl !== el && !isBlockObj(el)) {
       if (!el.children.length || el.dataset.ceTextApplied === '1') {
         el.textContent = ov.text;
         el.dataset.ceTextApplied = '1';
@@ -285,11 +302,12 @@
     boxEl.style.height = (r.height + 8) + 'px';
 
     quickBar.style.display = 'flex';
-    var qHtml = '<button type="button" data-q="edit">✎ Editar</button>';
+    var canEditTxt = state.selectedIsLayer || !isBlockObj(el);
+    var qHtml = canEditTxt ? '<button type="button" data-q="edit">✎ Editar</button>' : '';
     if (state.selectedIsLayer) {
-      qHtml += '<button type="button" data-q="dup">⧉ Duplicar</button><button type="button" class="del" data-q="del">✕ Quitar</button>';
+      qHtml += '<button type="button" data-q="dup">⧉ Duplicar</button><button type="button" class="del" data-q="del">✕ Eliminar</button>';
     } else {
-      qHtml += '<button type="button" data-q="reset">↺ Restablecer</button>';
+      qHtml += '<button type="button" data-q="reset">↺ Restablecer</button><button type="button" class="del" data-q="hide">✕ Eliminar</button>';
     }
     quickBar.innerHTML = qHtml;
     var qTop = Math.max(8, r.top - 46);
@@ -400,6 +418,10 @@
       else if (q === 'reset' && !state.selectedIsLayer && state.selectedKey) {
         delete (state.canvas.overrides || {})[state.selectedKey];
         applyCanvas(); emitCanvasChange();
+      } else if (q === 'hide' && !state.selectedIsLayer && state.selectedKey) {
+        var ovsH = state.canvas.overrides = state.canvas.overrides || {};
+        ovsH[state.selectedKey] = Object.assign(ovsH[state.selectedKey] || {}, { hidden: true });
+        deselect(); applyCanvas(); emitCanvasChange();
       } else if (q === 'del' && state.selectedIsLayer) {
         state.canvas.layers = (state.canvas.layers || []).filter(function (x) { return x.id !== state.selectedKey; });
         deselect(); applyCanvas(); emitCanvasChange();
@@ -506,7 +528,7 @@
       e.preventDefault();
       var isLayer = target.classList.contains('ce-layer');
       select(isLayer ? target.getAttribute('data-layer-id') : target.getAttribute('data-ce'), isLayer);
-      startInlineEdit(target);
+      if (isLayer || !isBlockObj(target)) startInlineEdit(target);
     });
 
     document.addEventListener('keydown', function (e) {
@@ -529,9 +551,14 @@
           ov.x = (ov.x || 0) + dx; ov.y = (ov.y || 0) + dy;
         }
         applyCanvas(); emitCanvasChange();
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedIsLayer) {
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault();
-        state.canvas.layers = (state.canvas.layers || []).filter(function (x) { return x.id !== state.selectedKey; });
+        if (state.selectedIsLayer) {
+          state.canvas.layers = (state.canvas.layers || []).filter(function (x) { return x.id !== state.selectedKey; });
+        } else {
+          var ovsK = state.canvas.overrides = state.canvas.overrides || {};
+          ovsK[state.selectedKey] = Object.assign(ovsK[state.selectedKey] || {}, { hidden: true });
+        }
         deselect(); applyCanvas(); emitCanvasChange();
       }
     });
@@ -578,6 +605,7 @@
         state.gifts = m.gifts || null;
         if (m.slug) state.slug = m.slug;
         renderGiftWidget();
+
       } else if (m.type === 'studio-reset-all') {
         state.canvas = { overrides: {}, layers: [] };
         deselect(); applyCanvas(); emitCanvasChange();

@@ -522,8 +522,12 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
 
       <details class="sec" open><summary>Video, fondo, paleta y música</summary><div class="in">
         <p class="sub" style="margin-top:4px">Video de entrada</p><div class="opts" id="optVideo"></div>
-        <p class="sub">Fondo de la tarjeta</p><div class="opts" id="optBg"></div>
-        <p class="sub">Paleta de colores</p><div class="opts" id="optPal"></div>
+        <div id="bgFixedNote" class="note" hidden style="margin:8px 0">Esta plantilla conserva su arte y fondo original. Usa el <b>Editor Canva</b> para mover, editar o eliminar textos y objetos.</div>
+        <div id="bgPalWrap">
+          <p class="sub">Fondo de la tarjeta</p><div class="opts" id="optBg"></div>
+          <div class="inline" style="margin-top:8px"><button class="btn sm" id="bgUp" type="button">Subir mi fondo</button><span id="bgStatus" class="saved" style="text-align:left"></span><input type="file" id="bgFile" accept="image/*" hidden></div>
+          <p class="sub">Paleta de colores</p><div class="opts" id="optPal"></div>
+        </div>
         <p class="sub">Música de fondo</p>
         <div class="field"><label for="musicSel">Canción</label><select id="musicSel"></select></div>
         <div class="inline" id="musicOwn">
@@ -739,7 +743,8 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     var first = function (t) { return (cat[t] || []).filter(function (x) { return !x.hidden; })[0] || null; };
     var music = null;
     if (d.musicId === 'custom' && d.musicUrl) music = { id: 'custom', name: d.musicName || 'Música', url: d.musicUrl }; else if (d.musicId) music = pick('music', d.musicId);
-    return { video: d.videoId ? pick('video', d.videoId) : null, bg: pick('background', d.bgId) || first('background'), palette: pick('palette', d.paletteId) || first('palette'), frame: pick('frame', S.data.photo.frame) || pick('frame', 'oval-gold'), music: music, pagebgs: (cat.pagebg || []).filter(function (x) { return !x.hidden; }).map(function (x) { return { id: x.id, url: x.url || '', css: x.css || '', ar: x.ar || 0, padTop: x.padTop, padBot: x.padBot, padX: x.padX, tone: x.tone, flip: !!x.flip, panel: !!x.panel, fit: x.fit || '' }; }) };
+    var bgObj = (d.bgId === 'custom' && d.bgUrl) ? { id: 'custom', name: 'Mi fondo', url: d.bgUrl, paper: '#fef9f6', ar: 1672 / 941, topPct: 36, botPct: 35 } : (pick('background', d.bgId) || first('background'));
+    return { video: d.videoId ? pick('video', d.videoId) : null, bg: bgObj, palette: pick('palette', d.paletteId) || first('palette'), frame: pick('frame', S.data.photo.frame) || pick('frame', 'oval-gold'), music: music, pagebgs: (cat.pagebg || []).filter(function (x) { return !x.hidden; }).map(function (x) { return { id: x.id, url: x.url || '', css: x.css || '', ar: x.ar || 0, padTop: x.padTop, padBot: x.padBot, padX: x.padX, tone: x.tone, flip: !!x.flip, panel: !!x.panel, fit: x.fit || '' }; }) };
   }
   function postToFrames(msg) {
     frames.forEach(function (f) { if (f.ready && f.el.contentWindow) f.el.contentWindow.postMessage(msg, location.origin); });
@@ -860,12 +865,20 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
 
   function renderLayerList() {
     var list = ensureCanvas().layers || [];
+    var ovs = ensureCanvas().overrides || {};
+    var hiddenKeys = Object.keys(ovs).filter(function (k) { return ovs[k] && ovs[k].hidden; });
     $('layerCount').textContent = list.length;
-    if (!list.length) { $('layerList').innerHTML = '<p style="font-size:.82rem;color:var(--mut);margin:4px 0">Aún no agregaste textos libres. Usa los botones de arriba.</p>'; return; }
-    $('layerList').innerHTML = list.map(function (ly) {
+    var h = list.length ? list.map(function (ly) {
       var on = selectedProps && selectedProps.isLayer && selectedProps.key === ly.id;
       return '<div class="layer-item' + (on ? ' on' : '') + '" data-sel-ly="' + esc(ly.id) + '"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ly.text || 'Texto') + '</span><button type="button" class="btn xs bad" data-del-ly="' + esc(ly.id) + '">✕</button></div>';
-    }).join('');
+    }).join('') : '<p style="font-size:.82rem;color:var(--mut);margin:4px 0">Aún no agregaste textos libres. Usa los botones de arriba.</p>';
+    if (hiddenKeys.length) {
+      h += '<p class="sub" style="margin-top:12px">Objetos eliminados (' + hiddenKeys.length + ')</p>' +
+        hiddenKeys.map(function (k) {
+          return '<div class="layer-item"><span style="font-size:.8rem;color:var(--mut)">Objeto oculto (' + esc(k) + ')</span><button type="button" class="btn xs" data-rest-el="' + esc(k) + '">Restaurar</button></div>';
+        }).join('');
+    }
+    $('layerList').innerHTML = h;
     $('layerList').querySelectorAll('[data-sel-ly]').forEach(function (el) {
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-del-ly]')) return;
@@ -879,6 +892,16 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
         ensureCanvas().layers = ensureCanvas().layers.filter(function (x) { return x.id !== id; });
         if (selectedProps && selectedProps.key === id) selectedProps = null;
         pushHistory(); postToFrames({ type: 'studio-canvas', canvas: S.data.canvas }); renderCanvaToolbar(); renderLayerList(); changed(true);
+      });
+    });
+    $('layerList').querySelectorAll('[data-rest-el]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-rest-el');
+        if (ensureCanvas().overrides[k]) {
+          delete ensureCanvas().overrides[k].hidden;
+          if (!Object.keys(ensureCanvas().overrides[k]).length) delete ensureCanvas().overrides[k];
+        }
+        pushHistory(); postToFrames({ type: 'studio-canvas', canvas: S.data.canvas }); renderLayerList(); changed(true); P.toast('Objeto restaurado');
       });
     });
   }
@@ -1039,10 +1062,26 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     var cat = S.catalog, d = S.data.design, vis = function (t) { return (cat[t] || []).filter(function (x) { return !x.hidden; }); };
     $('optVideo').innerHTML = '<button type="button" class="opt' + (!d.videoId ? ' on' : '') + '" data-id=""><div class="th">∅</div><span class="n">Sin video</span></button>' +
       vis('video').map(function (v) { return '<button type="button" class="opt' + (d.videoId === v.id ? ' on' : '') + '" data-id="' + esc(v.id) + '"><div class="th" style="' + (v.poster ? 'background-image:url(\'' + esc(v.poster) + '\')' : '') + '">' + (v.poster ? '' : '▶') + '</div><span class="n">' + esc(v.name) + '</span></button>'; }).join('');
-    $('optBg').innerHTML = vis('background').map(function (b) { return '<button type="button" class="opt' + (d.bgId === b.id ? ' on' : '') + '" data-id="' + esc(b.id) + '"><div class="th" style="background-image:url(\'' + esc(b.url) + '\')"></div><span class="n">' + esc(b.name) + '</span></button>'; }).join('');
+    var isSpec = !!(S.data.exact || S.data.customTpl);
+    if ($('bgPalWrap')) $('bgPalWrap').hidden = isSpec;
+    if ($('bgFixedNote')) $('bgFixedNote').hidden = !isSpec;
+    var bgHtml = vis('background').map(function (b) {
+        var thSt = b.url ? 'background-image:url(\'' + esc(b.url) + '\')' : ('background:' + esc(b.paper || '#fbf7ee'));
+        return '<button type="button" class="opt' + (d.bgId === b.id ? ' on' : '') + '" data-id="' + esc(b.id) + '"><div class="th" style="' + thSt + '"></div><span class="n">' + esc(b.name) + '</span></button>';
+      }).join('') +
+      (d.bgUrl ? '<button type="button" class="opt' + (d.bgId === 'custom' ? ' on' : '') + '" data-id="custom"><div class="th" style="background-image:url(\'' + esc(d.bgUrl) + '\')"></div><span class="n">Mi fondo</span></button>' : '');
+    $('optBg').innerHTML = bgHtml;
     $('optPal').innerHTML = vis('palette').map(function (p) { return '<button type="button" class="opt' + (d.paletteId === p.id ? ' on' : '') + '" data-id="' + esc(p.id) + '"><div class="dots">' + [p.dark, p.mid, p.gold, P.mixHex(p.mid, '#ffffff', .75)].map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '</div><span class="n">' + esc(p.name) + '</span></button>'; }).join('');
-    [['optVideo', 'videoId'], ['optBg', 'bgId'], ['optPal', 'paletteId']].forEach(function (x) {
+    [['optVideo', 'videoId'], ['optPal', 'paletteId']].forEach(function (x) {
       $(x[0]).querySelectorAll('.opt').forEach(function (b) { b.addEventListener('click', function () { S.data.design[x[1]] = b.getAttribute('data-id'); renderPickers(); changed(); }); });
+    });
+    $('optBg').querySelectorAll('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-id');
+        if (id === '__orig__') { S.data.design.bgOverride = false; }
+        else { S.data.design.bgId = id; S.data.design.bgOverride = true; }
+        renderPickers(); changed();
+      });
     });
     var sel = $('musicSel'), opts = '<option value="">Sin música</option>' + vis('music').map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '<option value="custom">Mi propia música (subir)</option>';
     sel.innerHTML = opts; sel.value = d.musicId || '';
@@ -1050,6 +1089,17 @@ details.sec > .in { padding: 4px 14px 14px; background: #fff; border-top: 1px so
     $('musicName').textContent = d.musicUrl ? (d.musicName || 'Archivo subido') : 'Sin archivo';
     var cur = theme().music, a = $('musicPrev'); a.hidden = !cur; if (cur && a.getAttribute('src') !== cur.url) a.src = cur.url;
   }
+  $('bgUp').addEventListener('click', function () { if (guard()) $('bgFile').click(); });
+  $('bgFile').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    $('bgUp').disabled = true; $('bgStatus').innerHTML = '<span class="spin"></span> Subiendo…';
+    P.resizeImage(f, 1600, .86).then(function (r) {
+      return P.upload(r.blob, 'bg', 'cards/' + S.card.id + '/bg', { cid: S.card.id });
+    }).then(function (url) {
+      S.data.design.bgUrl = url; S.data.design.bgId = 'custom'; S.data.design.bgOverride = true;
+      renderPickers(); changed(); P.toast('Fondo actualizado');
+    }).catch(function (e) { P.toast(e.message, true); }).then(function () { $('bgUp').disabled = false; $('bgStatus').textContent = ''; });
+  });
   $('musicSel').addEventListener('change', function () { S.data.design.musicId = this.value; renderPickers(); changed(); });
   $('musicUp').addEventListener('click', function () { if (guard()) $('musicFile').click(); });
   $('musicFile').addEventListener('change', function () {
