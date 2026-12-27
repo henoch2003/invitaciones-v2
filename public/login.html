@@ -1,23 +1,91 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Iniciar sesión</title>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Iniciar sesión · Invitaciones Studio</title>
 <link rel="stylesheet" href="/assets/panel.css">
 <style>
-body { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #fef8f1 url(/assets/bg/bg-rosas-argollas.webp) no-repeat top center / 100% auto; }
-.box { width: 100%; max-width: 380px; margin-top: 18vh; padding: 28px 26px 24px; background: rgba(255,255,255,.96); border: 1px solid #dcc27f; border-radius: 20px; box-shadow: 0 14px 40px rgba(40,50,35,.2); }
-h1 { font-family: "Great Vibes", cursive; font-weight: 400; font-size: 2.8rem; text-align: center; line-height: 1.1; margin-bottom: 4px; }
-p.sub { text-align: center; color: var(--mut); margin: 0 0 18px; }
-.err { color: var(--bad); min-height: 1.3em; margin: 0 0 8px; font-size: .9rem; }
+body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: #0f172a;
+}
+@media (max-width: 860px) {
+  body { grid-template-columns: 1fr; }
+  .hero { display: none !important; }
+}
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  color: #fff;
+  background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, .45), transparent 55%),
+              radial-gradient(circle at 80% 80%, rgba(212, 164, 66, .32), transparent 50%),
+              linear-gradient(155deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+  overflow: hidden;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; letter-spacing: -.01em; }
+.brand-dot { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #d4a442); display: grid; place-items: center; font-family: "Great Vibes", cursive; font-size: 1.5rem; color: #fff; box-shadow: 0 6px 20px rgba(99, 102, 241, .4); }
+.hero-copy { max-width: 440px; }
+.hero-copy h2 { font-family: "Cormorant Garamond", serif; font-size: 3rem; line-height: 1.05; color: #fff; font-weight: 700; margin-bottom: 16px; }
+.hero-copy p { color: #cbd5e1; font-size: 1.02rem; line-height: 1.6; margin: 0 0 24px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .15); font-size: .8rem; color: #e2e8f0; backdrop-filter: blur(6px); }
+.hero-foot { font-size: .82rem; color: #94a3b8; }
+
+.pane {
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.box {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px 30px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+}
+.box-head { margin-bottom: 24px; }
+.box-head .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--pri-soft); color: var(--pri); font-size: .74rem; font-weight: 600; margin-bottom: 10px; }
+.box-head h1 { font-size: 1.75rem; margin-bottom: 4px; }
+.box-head p { color: var(--mut); margin: 0; font-size: .92rem; }
+.err { color: var(--bad); min-height: 1.3em; margin: 4px 0 12px; font-size: .86rem; font-weight: 500; }
 </style></head>
 <body>
-<form class="box" id="f" novalidate>
-  <h1>Bienvenido</h1>
-  <p class="sub">Entra para editar tu invitación</p>
-  <div class="field"><label for="u">Usuario</label><input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-  <div class="field"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password"></div>
-  <p class="err" id="e" role="alert"></p>
-  <button class="btn pri" style="width:100%" id="go" type="submit">Entrar</button>
-</form>
+<aside class="hero">
+  <div class="brand"><span class="brand-dot">I</span> Invitaciones Studio</div>
+  <div class="hero-copy">
+    <h2>Diseña invitaciones inolvidables</h2>
+    <p>Actualiza tus datos en segundos o personaliza cada texto, posición, tipografía y color libremente con el nuevo editor visual tipo Canva.</p>
+    <div class="pills">
+      <span class="pill">✦ Editor visual Canva</span>
+      <span class="pill">⚡ Modo rápido de datos</span>
+      <span class="pill">📱 Vista previa en vivo</span>
+      <span class="pill">🎁 Mesa de regalos y QR</span>
+    </div>
+  </div>
+  <div class="hero-foot">Invitaciones Studio v3 · Plataforma interactiva</div>
+</aside>
+<main class="pane">
+  <form class="box" id="f" novalidate>
+    <div class="box-head">
+      <span class="badge">Acceso al estudio</span>
+      <h1>Bienvenido de nuevo</h1>
+      <p>Ingresa tus credenciales para editar tu invitación</p>
+    </div>
+    <div class="field"><label for="u">Usuario</label><input id="u" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Tu usuario"></div>
+    <div class="field"><label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <p class="err" id="e" role="alert"></p>
+    <button class="btn pri" style="width:100%;min-height:44px;font-size:.95rem" id="go" type="submit">Entrar al estudio</button>
+  </form>
+</main>
 <script src="/assets/panel.js"></script>
 <script>
 var $ = P.$;
@@ -26,10 +94,11 @@ $('f').addEventListener('submit', function (e) {
   e.preventDefault(); $('e').textContent = '';
   var u = $('u').value.trim(), p = $('p').value;
   if (!u || !p) { $('e').textContent = 'Escribe tu usuario y contraseña.'; return; }
-  $('go').disabled = true;
+  $('go').disabled = true; $('go').innerHTML = '<span class="spin"></span> Entrando…';
   fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) })
     .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'No se pudo entrar'); return d; }); })
     .then(function (d) { location.href = d.role === 'super' ? '/superadmin' : '/panel'; })
-    .catch(function (x) { $('e').textContent = x.message; $('go').disabled = false; });
+    .catch(function (x) { $('e').textContent = x.message; $('go').disabled = false; $('go').textContent = 'Entrar al estudio'; });
 });
-</script></body></html>
+</script>
+</body></html>
