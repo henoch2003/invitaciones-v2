@@ -366,16 +366,28 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
         if (t === 'palette') { ['dark', 'mid', 'gold', 'ink'].forEach(function (k) { body[k] = $('c_' + k).value; }); return P.api('POST', '/api/sa/catalog', body).then(done); }
         if (t === 'swatch') { body.hex = $('aH').value; return P.api('POST', '/api/sa/catalog', body).then(done); }
         if (t === 'template') {
+          var htmlCode = '';
           if (tplMode === 'html') {
-            var code = $('aHtml').value.trim();
-            if (!code) throw new Error('Pega o carga el código HTML de la plantilla');
-            body.customHtml = code;
+            htmlCode = $('aHtml').value.trim();
+            if (!htmlCode) throw new Error('Pega o carga el código HTML de la plantilla');
           } else {
             body.fromCard = $('aC').value;
           }
           body.kind = $('aK').value; body.desc = $('aD').value; var tf = $('aF').files[0]; st('Guardando…');
+          var hp = Promise.resolve();
+          if (tplMode === 'html') {
+            if (htmlCode.length > 250000) {
+              st('Subiendo plantilla HTML grande…');
+              var seenF = {}, detF = [], mmF, reF = /\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g;
+              while ((mmF = reF.exec(htmlCode))) { if (!seenF[mmF[1]]) { seenF[mmF[1]] = 1; detF.push(mmF[1]); } }
+              var hf = new File([htmlCode], P.slug(name) + '.html', { type: 'text/html' });
+              hp = P.upload(hf, 'tpl', 'catalog/tpl').then(function (u) { body.customHtmlUrl = u; body.fields = detF.slice(0, 60); });
+            } else {
+              body.customHtml = htmlCode;
+            }
+          }
           var tp = tf ? P.resizeImage(tf, 400, 0.8).then(function (r) { return P.upload(new File([r.blob], P.slug(name) + '.jpg', { type: 'image/jpeg' }), 'thumb', 'catalog/thumb'); }).then(function (u) { body.thumb = u; }) : Promise.resolve();
-          return tp.then(function () { return P.api('POST', '/api/sa/catalog', body); }).then(done);
+          return Promise.all([hp, tp]).then(function () { st('Guardando en catálogo…'); return P.api('POST', '/api/sa/catalog', body); }).then(done);
         }
         var file = $('aF').files[0]; if (!file) throw new Error('Elige un archivo');
         if (t === 'video' && file.size > 4 * 1024 * 1024 && !confirm('Este video pesa ' + (file.size / 1048576).toFixed(1) + ' MB. En celulares con poco internet tardará en abrir. ¿Subirlo igual?')) return;
@@ -399,16 +411,32 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px; }
   }
 
   function editTpl(it) {
-    var hasHtml = !!(it.customHtml || it.isCustomHtml);
+    var hasHtml = !!(it.customHtml || it.customHtmlUrl || it.isCustomHtml);
     modal('<h2>Editar plantilla' + (hasHtml ? ' (HTML puro)' : '') + '</h2><div class="field"><label for="tN">Nombre</label><input id="tN" maxlength="60" value="' + esc(it.name) + '"></div><div class="field"><label for="tD">Descripción</label><input id="tD" maxlength="160" value="' + esc(it.desc || '') + '"></div>' +
       '<div class="field"><label for="tK">Tipo</label><select id="tK">' + ['boda', 'xv', 'bautizo', 'cumple', 'otro'].map(function (k) { return '<option' + (k === it.kind ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-      (hasHtml ? '<div class="field"><label for="tHtml">Código HTML</label><textarea id="tHtml" rows="10" style="font-family:ui-monospace,monospace;font-size:.8rem">' + esc(it.customHtml || '') + '</textarea></div>' : '') +
+      (hasHtml ? '<div class="field"><label for="tHtml">Código HTML' + (it.customHtmlUrl ? ' (guardado en nube · deja vacío para conservar el actual o carga un archivo nuevo)' : '') + '</label><div class="inline" style="margin-bottom:6px"><button type="button" class="btn sm" id="tHtmlUp">📂 Reemplazar con archivo .html</button><input type="file" id="tHtmlFile" accept=".html,.htm,text/html" hidden></div><textarea id="tHtml" rows="8" style="font-family:ui-monospace,monospace;font-size:.8rem">' + esc(it.customHtml || '') + '</textarea></div>' : '') +
       '<div class="inline" style="justify-content:flex-end"><button class="btn" id="tX">Cancelar</button><button class="btn pri" id="tOk">Guardar</button></div>');
     $('tX').onclick = closeModal;
+    if (hasHtml && $('tHtmlUp')) {
+      $('tHtmlUp').onclick = function () { $('tHtmlFile').click(); };
+      $('tHtmlFile').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { $('tHtml').value = String(r.result || ''); }; r.readAsText(f, 'UTF-8'); };
+    }
     $('tOk').onclick = function () {
       var payload = { name: $('tN').value, desc: $('tD').value, kind: $('tK').value };
-      if (hasHtml) payload.customHtml = $('tHtml').value;
-      run($('tOk'), function () { return P.api('PUT', '/api/sa/catalog/' + it.id, payload).then(function () { closeModal(); return loadCat().then(render); }); });
+      run($('tOk'), function () {
+        var code = hasHtml ? $('tHtml').value.trim() : '';
+        var p = Promise.resolve();
+        if (hasHtml && code) {
+          if (code.length > 250000) {
+            var seen = {}, det = [], mm, re = /\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g;
+            while ((mm = re.exec(code))) { if (!seen[mm[1]]) { seen[mm[1]] = 1; det.push(mm[1]); } }
+            p = P.upload(new File([code], P.slug(payload.name || it.id) + '.html', { type: 'text/html' }), 'tpl', 'catalog/tpl').then(function (u) { payload.customHtmlUrl = u; payload.fields = det.slice(0, 60); });
+          } else {
+            payload.customHtml = code;
+          }
+        }
+        return p.then(function () { return P.api('PUT', '/api/sa/catalog/' + it.id, payload); }).then(function () { closeModal(); return loadCat().then(render); });
+      });
     };
   }
   function PGF(it) {

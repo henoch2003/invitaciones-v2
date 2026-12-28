@@ -8,6 +8,7 @@ const { esc } = require('../lib/util');
 const EX = require('../lib/exact');
 
 const T = {};
+const HTML_CACHE = new Map();
 function tpl(name) {
   if (!T[name]) T[name] = fs.readFileSync(path.join(__dirname, '..', 'lib', 'templates', name + '.html'), 'utf8');
   return T[name];
@@ -75,10 +76,23 @@ module.exports = async (req, res) => {
     ].join('\n');
     const data = { card: { id: card.id, slug: card.slug, data: d }, theme, preview };
     if (d.customTpl && d.customTpl.id) {
-      const ct = (cat.template || []).find((x) => x.id === d.customTpl.id && x.customHtml);
+      const ct = (cat.template || []).find((x) => x.id === d.customTpl.id && (x.customHtml || x.customHtmlUrl));
       if (ct) {
+        let rawHtml = ct.customHtml || '';
+        if (!rawHtml && ct.customHtmlUrl) {
+          if (HTML_CACHE.has(ct.customHtmlUrl)) rawHtml = HTML_CACHE.get(ct.customHtmlUrl);
+          else {
+            const resp = await fetch(ct.customHtmlUrl);
+            if (resp.ok) {
+              rawHtml = await resp.text();
+              if (HTML_CACHE.size > 30) HTML_CACHE.clear();
+              HTML_CACHE.set(ct.customHtmlUrl, rawHtml);
+            }
+          }
+        }
+        if (rawHtml) {
         const vals = d.customTpl.values || {};
-        let out = ct.customHtml.replace(/\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g, (m, k) => {
+        let out = rawHtml.replace(/\{\{\s*([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\s*\}\}/g, (m, k) => {
           const v = vals[k];
           return v != null && v !== '' ? esc(v).replace(/\n/g, '<br>') : m;
         });
@@ -89,6 +103,7 @@ module.exports = async (req, res) => {
         if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => boot + '\n</body>');
         else out += boot;
         return html(res, 200, out);
+        }
       }
     }
     if (d.exact) {
