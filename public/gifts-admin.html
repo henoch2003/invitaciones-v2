@@ -108,8 +108,16 @@ details.card>summary{cursor:pointer;font-weight:700;color:var(--berry,#50614a);l
           </select>
         </div>
       </div>
-      <div class="field"><label for="gNote">Detalle (opcional)</label><input id="gNote" maxlength="200" placeholder="Ej: acero inoxidable, 8 piezas"></div>
-      <div class="field"><label for="gUrl">Link de referencia (opcional)</label><input id="gUrl" type="url" maxlength="500" placeholder="https://..."></div>
+      <div class="field"><label for="gNote">Comentarios / detalle (opcional)</label><input id="gNote" maxlength="200" placeholder="Ej: Hará el match perfecto con mi coche"></div>
+      <div class="row">
+        <div class="field"><label for="gPrice">Precio S/. (opcional · modo Tienda)</label><input id="gPrice" type="number" step="0.01" min="0" max="999999" placeholder="Ej: 299.00"></div>
+        <div class="field"><label for="gStore">Vendido por / Tienda (opcional)</label><input id="gStore" maxlength="60" placeholder="Ej: Babymania, Falabella"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="gQty">Cantidad deseada</label><input id="gQty" type="number" min="1" max="99" value="1"></div>
+        <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;cursor:pointer;margin:0"><input id="gMustHave" type="checkbox" style="width:auto"> Etiqueta «Infaltable»</label></div>
+      </div>
+      <div class="field"><label for="gUrl">Link para comprar (opcional)</label><input id="gUrl" type="url" maxlength="500" placeholder="https://..."></div>
       <div class="field">
         <label>Imagen del regalo (opcional)</label>
         <div class="imgbox">
@@ -179,7 +187,8 @@ details.card>summary{cursor:pointer;font-weight:700;color:var(--berry,#50614a);l
       var main = document.createElement('div'); main.className = 'main';
       if (g.image) { var th = document.createElement('img'); th.className = 'thumb'; th.alt = ''; th.referrerPolicy = 'no-referrer'; th.src = g.image; th.addEventListener('error', function () { th.remove(); }); main.appendChild(th); }
       var info = document.createElement('div'); info.className = 'info';
-      var t = document.createElement('div'); t.className = 't'; t.textContent = g.title; info.appendChild(t);
+      var t = document.createElement('div'); t.className = 't'; t.textContent = (g.mustHave ? '★ Infaltable · ' : '') + g.title + (g.price != null ? ' — S/. ' + Number(g.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''); info.appendChild(t);
+      if (g.store || (g.qty && g.qty > 1)) { var st = document.createElement('div'); st.className = 'n'; st.style.color = '#0e8a8a'; st.textContent = [g.store ? 'Vendido por: ' + g.store : '', ((g.claims || []).length) + ' de ' + (g.qty || 1) + ' comprados'].filter(Boolean).join(' · '); info.appendChild(st); }
       if (g.note) { var n = document.createElement('div'); n.className = 'n'; n.textContent = g.note; info.appendChild(n); }
       if (g.url) { var a = document.createElement('a'); a.href = g.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Ver referencia'; info.appendChild(a); }
       info.appendChild(document.createElement('br'));
@@ -252,6 +261,8 @@ details.card>summary{cursor:pointer;font-weight:700;color:var(--berry,#50614a);l
     $('gImgUrl').value = external ? g.image : ''; showPrev(g.image || '');
     $('gId').value = g.id; $('gTitle').value = g.title; $('gIcon').value = g.icon || 'gift';
     $('gNote').value = g.note || ''; $('gUrl').value = g.url || '';
+    $('gPrice').value = g.price != null ? g.price : ''; $('gStore').value = g.store || '';
+    $('gQty').value = g.qty || 1; $('gMustHave').checked = !!g.mustHave;
     $('formTitle').textContent = 'Editar regalo'; $('saveBtn').textContent = 'Guardar cambios'; $('cancelBtn').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' }); $('gTitle').focus();
   }
@@ -481,7 +492,7 @@ details.card>summary{cursor:pointer;font-weight:700;color:var(--berry,#50614a);l
   $('giftForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var id = $('gId').value;
-    var data = { title: $('gTitle').value, icon: $('gIcon').value, note: $('gNote').value, url: $('gUrl').value };
+    var data = { title: $('gTitle').value, icon: $('gIcon').value, note: $('gNote').value, url: $('gUrl').value, price: $('gPrice').value, store: $('gStore').value, qty: $('gQty').value, mustHave: $('gMustHave').checked };
     if (id) data.id = Number(id);
     data.image_mode = img.mode;
     if (img.mode === 'url') data.image_url = $('gImgUrl').value.trim();

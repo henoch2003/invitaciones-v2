@@ -97,7 +97,7 @@ module.exports = async (req, res) => {
           return v != null && v !== '' ? esc(v).replace(/\n/g, '<br>') : m;
         });
         const cJson = JSON.stringify({ canvas: d.canvas || { overrides: {}, layers: [] }, preview: !!preview, isCustom: true, slug: card.slug, gifts: d.gifts }).replace(/</g, '\\u003c');
-        const boot = `<link rel="stylesheet" href="/assets/fonts.css"><script>window.__CANVAS_INIT__=${cJson};</script><script src="/assets/canvas-runtime.js?v=34"></script>`;
+        const boot = `<link rel="stylesheet" href="/assets/fonts.css"><script>window.__CANVAS_INIT__=${cJson};</script><script src="/assets/canvas-runtime.js?v=37"></script>`;
         if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => meta + '\n</head>');
         else out = meta + '\n' + out;
         if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => boot + '\n</body>');

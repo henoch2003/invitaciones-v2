@@ -1604,7 +1604,7 @@
           if (openAfter) giftsModal.classList.add('open');
           return;
         }
-        fetch('/api/gifts?slug=' + encodeURIComponent(EV_SLUG))
+        fetch('/api/gifts?c=' + encodeURIComponent(EV_SLUG))
           .then(function (r) { return r.json(); })
           .then(function (d) {
             giftsData = (d && Array.isArray(d.gifts)) ? d.gifts : [];
@@ -1673,7 +1673,7 @@
           });
         });
       }
-      if ($('openGiftsBtn')) $('openGiftsBtn').addEventListener('click', function () { loadGifts(true); });
+      if ($('openGiftsBtn')) $('openGiftsBtn').addEventListener('click', function () { if (window.CanvasRuntime && window.CanvasRuntime.openGiftModal) window.CanvasRuntime.openGiftModal(); else loadGifts(true); });
       if ($('closeGiftsBtn')) $('closeGiftsBtn').addEventListener('click', function () { giftsModal.classList.remove('open'); });
       giftsModal.addEventListener('click', function (e) { if (e.target === giftsModal) giftsModal.classList.remove('open'); });
       loadGifts(false);
